@@ -1,0 +1,1 @@
+{"name": "Scam Call Arcade", "short_name": "Scam Arcade", "start_url": "./", "display": "standalone", "background_color": "#0b1433", "theme_color": "#13275a", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

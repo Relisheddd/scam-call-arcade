@@ -1,0 +1,2023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'">
+<meta name="description" content="Scam or real? A fast arcade game that trains you to spot scam calls and texts.">
+<meta property="og:title" content="Scam Call Arcade">
+<meta property="og:description" content="Your phone won’t stop buzzing. Scam or real? You’ve got seconds.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scam Arcade">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#13275a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='27' fill='%230a62e6'/%3E%3Cpath d='M60 74V40' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M29 88C38 71 82 71 91 88' fill='none' stroke='%23fff' stroke-width='24' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='36' r='19' fill='%23ff3b30'/%3E%3C/svg%3E">
+<title>Scam Call Arcade</title>
+<style>
+:root{
+  --bg:#f2f2f7; --card:#fff; --sheet:#f2f2f7; --thread:#fff; --label:#000; --label2:#43434c; --sep:rgba(60,60,67,.2); --fill:rgba(120,120,128,.14);
+  --bubble:#e9e9eb; --blue:#007aff; --blue-t:#0062cc; --green:#34c759; --green-t:#1d7a35; --red:#ff3b30; --red-t:#d70015; --red-q:#b80012; --link:#0050ad; --orange:#ff9500;
+  --sms:#1f853c; --imsg:#006fe6; --tinted:rgba(0,111,230,.11); /* white text on the first two passes AA */
+  --glass:linear-gradient(rgba(255,255,255,.66),rgba(255,255,255,.34) 55%,rgba(255,255,255,.5)); --solid:#fff;
+  /* specular rim: bright where the light lands (top left), again where it leaves (bottom right) */
+  --spec:linear-gradient(140deg,#fff,rgba(255,255,255,.45) 30%,rgba(255,255,255,.12) 62%,rgba(255,255,255,.95));
+  --rim:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -6px 10px -6px rgba(255,255,255,.8);
+  --lift:0 0 0 .5px rgba(28,52,120,.13),0 1px 2px rgba(28,52,120,.08),0 6px 18px rgba(28,52,120,.13);
+  --nav:rgba(248,249,255,.62); --material:rgba(246,248,255,.5); --alert:rgba(246,247,252,.86);
+  --wp:#f4f7ff; --o1:rgba(72,150,255,.42); --o2:rgba(150,112,255,.34); --o3:rgba(52,200,205,.38); --o4:rgba(255,150,130,.26);
+  --wash:rgba(64,134,255,.3); --wash2:rgba(60,190,190,.26);
+  --r-card:22px; --r-sheet:28px; /* buttons are capsules */
+  --wall:radial-gradient(110% 48% at 12% 0%,#2a58ad 0,transparent 100%),radial-gradient(80% 42% at 110% 46%,#1d5a80 0,transparent 100%),radial-gradient(110% 40% at 30% 108%,#4a3b8c 0,transparent 100%),linear-gradient(#14285c,#0d1738);
+  --display:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px); --spring:cubic-bezier(.3,1.6,.5,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000; --card:#1c1c1e; --sheet:#1c1c1e; --thread:#000; --label:#fff; --label2:#c8c8d0; --sep:rgba(120,120,128,.36); --fill:rgba(120,120,128,.28);
+  --bubble:#26262a; --blue:#0a84ff; --blue-t:#4da3ff; --green:#30d158; --green-t:#30d158; --red:#ff453a; --red-t:#ff6961; --red-q:#ffc9c6; --link:#b5d8ff; --orange:#ff9f0a;
+  --glass:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.08) 55%,rgba(255,255,255,.13)); --solid:#2c2c2e;
+  --spec:linear-gradient(140deg,rgba(255,255,255,.62),rgba(255,255,255,.16) 32%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.4));
+  --rim:inset 0 1px 1px rgba(255,255,255,.2),inset 0 -6px 10px -6px rgba(255,255,255,.14); --lift:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.28);
+  --nav:rgba(14,17,28,.6); --material:rgba(20,24,38,.5); --alert:rgba(38,40,50,.86);
+  --wp:#070a14; --o1:rgba(36,96,210,.5); --o2:rgba(96,62,190,.46); --o3:rgba(16,120,140,.42); --o4:rgba(150,60,90,.3);
+  --tinted:rgba(77,163,255,.2); --wash:rgba(40,100,210,.4);
+}}
+/* calls and wallpaper screens are always dark, whatever the phone is set to */
+#app.dark,#app.wall{
+  --bg:#0b1220; --sheet:#273145; --label:#fff; --label2:rgba(238,242,250,.84); --sep:rgba(255,255,255,.16); --fill:rgba(255,255,255,.16);
+  --blue-t:#8cc4ff; --red:#ff453a; --orange:#ffb340; --card:rgba(255,255,255,.14); --solid:#38404f; --material:rgba(26,36,58,.46);
+  --glass:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.07) 55%,rgba(255,255,255,.14));
+  --spec:linear-gradient(140deg,rgba(255,255,255,.75),rgba(255,255,255,.2) 32%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.5));
+  --rim:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -6px 10px -6px rgba(255,255,255,.16); --lift:0 1px 2px rgba(0,6,24,.18),0 6px 18px rgba(0,6,24,.22);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:120px;color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--label);font:400 1.0625rem/1.41 var(--body);-webkit-font-smoothing:antialiased}
+body:has(.thread){background:var(--wp)}
+body:has(.dark){background:#16263f}
+body:has(.wall){background:#0d1738}
+h1,h2,p,ul,ol,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+b{font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;background:none}
+svg{display:block;flex:none;width:22px;height:22px;fill:currentColor}
+svg.st{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--blue-t);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#app{display:flex;flex-direction:column;width:100%;max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--bg);color:var(--label);position:relative;overflow-x:clip}
+#app.live{height:100vh;height:100dvh;min-height:280px}
+.live main{overflow-y:auto}
+#app.wall{background:var(--wall)}
+/* wallpaper: quiet behind the messages, richer under the reply sheet */
+#app.thread{background:radial-gradient(70% 22% at 0 0,var(--o1),transparent),radial-gradient(60% 24% at 100% 4%,var(--o2),transparent),radial-gradient(62% 26% at 4% 78%,var(--o3),transparent),radial-gradient(70% 28% at 100% 88%,var(--o2),transparent),radial-gradient(60% 20% at 30% 104%,var(--o1),transparent),radial-gradient(44% 14% at 92% 66%,var(--o4),transparent),var(--wp)}
+/* soft colour at the top, so the glass controls have something to pick up */
+#app.light{background:radial-gradient(75% 300px at 0 0,var(--wash),transparent),radial-gradient(70% 260px at 100% 0,var(--wash2),transparent),radial-gradient(80% 340px at 100% 420px,var(--wash),transparent),radial-gradient(70% 300px at 0 600px,var(--wash2),transparent),var(--bg)}
+#app.light:has(.scam){--wash:rgba(255,99,88,.26);--wash2:rgba(255,159,64,.24)}
+#app.light:has(.real){--wash:rgba(52,199,89,.26)}
+#app.dark{background:radial-gradient(90% 45% at 15% 0%,#2f5a86 0,transparent 100%),radial-gradient(80% 45% at 100% 35%,#2a6470 0,transparent 100%),radial-gradient(100% 45% at 20% 100%,#59465f 0,transparent 100%),linear-gradient(#16263f,#101725)}
+
+/* glass: controls only. Tint, blur, a lit rim (::before), an inner highlight and a soft shadow */
+.big,.plain,.skip,.notif,.choice,.bar button,.round span{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);box-shadow:var(--rim),var(--lift);transition:transform .4s var(--spring),box-shadow .2s,filter .2s}
+.big::before,.plain::before,.skip::before,.notif::before,.choice::before,.bar button::before,.round span::before{content:"";position:absolute;inset:0;padding:1.25px;border-radius:inherit;background:var(--spec);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.big,.plain,.skip,.bar button{border-radius:999px;font-weight:600}
+.big,.plain{display:block;width:100%;min-height:50px;padding:12px 24px}
+.big{--spec:linear-gradient(140deg,rgba(255,255,255,.85),rgba(255,255,255,.25) 30%,rgba(255,255,255,.1) 62%,rgba(255,255,255,.6));color:#fff;background:linear-gradient(rgba(0,104,220,.94),rgba(0,92,204,.94));box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 10px 12px -10px rgba(255,255,255,.55),inset 0 -8px 12px -8px rgba(120,200,255,.6),0 6px 18px rgba(0,70,190,.26)}
+.plain{color:var(--link)}
+.skip{flex:none;min-height:44px;padding:0 20px;font-size:.9375rem}
+.big:active,.plain:active,.skip:active,.notif:active,.choice:enabled:active{transform:scale(.97);filter:brightness(1.06);box-shadow:var(--rim),0 0 0 .5px rgba(28,52,120,.16),0 1px 4px rgba(28,52,120,.16)}
+.bar button:active,.round:active span{transform:scale(.93);filter:brightness(1.1)}
+
+.bar{position:relative;z-index:3;display:flex;align-items:center;gap:8px;min-height:calc(60px + var(--top));padding:calc(8px + var(--top)) 12px 8px;font-size:.9375rem}
+#progress{flex:1;min-width:0;padding:0 4px;font-size:.8125rem;line-height:1.2;font-weight:500;color:var(--label2);font-variant-numeric:tabular-nums}
+.bar button{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-width:44px;height:44px;padding:0 14px}
+#home{padding:0 16px 0 10px;gap:2px}
+#sound{padding:0}
+#voice[aria-pressed=true]{background:rgba(255,255,255,.92);color:#10202e}
+#app:not(.dark) #voice{display:none}
+
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.page{animation:enter .4s cubic-bezier(.2,.8,.2,1);padding:8px 16px calc(24px + var(--bottom));display:flex;flex-direction:column;gap:24px;flex:1}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+.display{font-family:var(--display);font-weight:700;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+/* solid, with a short fade above it, so nothing shows through around the button */
+.foot{position:sticky;bottom:0;z-index:2;margin:auto -16px 0;padding:10px 16px calc(16px + var(--bottom));background:var(--bg)}
+.foot::before{content:"";position:absolute;inset:auto 0 100%;height:22px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.page.footed{padding-bottom:0}
+.card{background:var(--card);border-radius:var(--r-card);padding:16px}
+.lead{color:var(--label2);margin-top:8px}
+
+.title{padding:0 24px calc(20px + var(--bottom));gap:14px}
+.wall:has(.title) .bar{position:absolute;inset:0 0 auto}
+/* one picture: a phone that is also an arcade cabinet, with the conversation spilling out of it */
+.hero{flex:1 1 0;min-height:0;width:calc(100% + 48px);height:auto;margin:calc(10px + var(--top)) -24px 0;pointer-events:none;user-select:none;-webkit-user-select:none}
+.hero text{font-family:var(--body)}
+.brand{display:flex;align-items:center;gap:16px}
+.mark{width:80px;height:80px;filter:drop-shadow(0 6px 14px rgba(0,8,40,.4))}
+.title h1{font-size:clamp(2.375rem,11.6vw,3rem);line-height:.98;letter-spacing:-.03em}
+.title p{font-size:1.0625rem;line-height:1.38}
+.title .small{font-size:.8125rem;line-height:1.4;color:var(--label2)}
+.title .big{margin-top:4px}
+@media (max-height:540px) and (max-width:559px){.hero{display:none}.title .brand{margin-top:auto;padding-top:60px}}
+
+.incoming{align-items:center;text-align:center;justify-content:space-between;padding:28px 24px calc(28px + var(--bottom))}
+.incoming>*{width:100%}
+.context{border-radius:var(--r-card);padding:14px 16px;text-align:left;background:var(--card);line-height:1.38}
+.context b{display:block;font-size:.8125rem;color:var(--label2)}
+.avatar{width:48px;height:48px;border-radius:50%;margin:0 auto;display:grid;place-items:center;flex:none;background:linear-gradient(#a8aebb,#7f8491);color:#fff;font:600 1.375rem/1 var(--display)}
+.avatar svg{width:62%;height:62%}
+.caller .avatar{width:112px;height:112px;font-size:3.25rem;margin-bottom:20px;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.32)}100%{box-shadow:0 0 0 36px rgba(255,255,255,0)}}
+.caller h1{font-size:clamp(2.125rem,10vw,2.75rem)}
+.caller p{font-size:1.125rem;margin-top:6px;color:var(--label2)}
+.pick{display:flex;justify-content:space-between;padding:0 16px}
+.round{display:grid;justify-items:center;gap:8px;min-width:88px;font-size:.9375rem;font-weight:500;padding:4px}
+.round span{width:76px;height:76px;border-radius:50%;display:grid;place-items:center}
+.round svg{width:36px;height:36px}
+.round .yes{background:linear-gradient(rgba(44,176,82,.95),rgba(26,146,62,.95))}
+.round .no{background:linear-gradient(rgba(238,70,58,.95),rgba(214,44,34,.95))}
+.round .no svg{transform:rotate(135deg)}
+.round:disabled{opacity:.4;cursor:default}
+.toast{min-height:3em;font-size:.9375rem;margin-bottom:8px}
+.lock .clock{font:600 clamp(4.5rem,24vw,6rem)/1 var(--display);letter-spacing:-.03em}
+.lock .clock span{font-size:.3em;letter-spacing:0;margin-left:.2em}
+.lock h1{font-size:1.0625rem;margin:24px 0 10px}
+.notif{width:100%;border-radius:var(--r-card);padding:12px 14px;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;align-items:center;font-size:.9375rem;line-height:1.3}
+.notif .avatar{width:40px;height:40px;font-size:1.125rem;grid-row:span 2}
+.notif small{font-size:.8125rem}
+.notif>span{grid-column:2/-1}
+
+/* live conversation */
+.nav{position:relative;z-index:2;flex:none;text-align:center;padding:0 16px 8px}
+.who h1{font-size:1.75rem}
+.who p{color:var(--label2);font-size:.9375rem;font-variant-numeric:tabular-nums}
+.dark .who .avatar{display:none;width:112px;height:112px;font-size:3.25rem;margin-bottom:14px}
+.meter{display:flex;align-items:center;gap:10px;font-size:.8125rem;line-height:1.2;font-weight:500;color:var(--label2);padding-top:8px}
+.cells{display:flex;gap:2px;flex:1;border-radius:3px;overflow:hidden}
+.meter i{height:5px;flex:1;background:var(--fill);transition:background .4s}
+.meter i.on{background:var(--orange)}
+.meter i.on.hot{background:var(--red)}
+.word{min-width:4em;text-align:right}
+.thread main{margin-top:calc(-60px - var(--top))}
+.thread .nav{padding-top:calc(6px + var(--top));background:var(--nav);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border-bottom:.5px solid var(--sep)}
+.thread .who .avatar{width:32px;height:32px;font-size:1rem}
+.thread .who h1{font:600 .9375rem/1.2 var(--body);letter-spacing:0;margin-top:3px}
+.thread .who p{font-size:.8125rem;line-height:1.2}
+.thread .meter{padding-top:5px}
+.thread #progress{flex:none;max-width:52px;margin-right:auto}
+.logwrap{flex:1 0 0;min-height:88px;position:relative;display:flex;flex-direction:column}
+.vignette{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s ease;box-shadow:inset 0 0 60px rgba(255,59,48,.2)}
+.log{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 20px 36px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+/* calls: the caller on top, live captions in one panel, controls below */
+.dark .logwrap{margin:8px 12px 12px;border-radius:var(--r-sheet);background:rgba(8,14,28,.42);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16);overflow:hidden}
+.dark .log{padding:4px 18px 18px}
+.live-cap{display:flex;align-items:center;gap:6px;padding:14px 18px 8px;font-size:.8125rem;line-height:1.2;font-weight:600;color:var(--label2)}
+.live-cap svg{width:16px;height:16px}
+.dark .panel{margin-top:0}
+.dark .panel.wait{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-top:0}
+@media (min-height:560px){
+  .dark main:has(.wait) .nav{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+  .dark main:has(.wait) .avatar{display:grid}
+  .dark main:has(.wait) .logwrap{flex:0 1 auto;min-height:220px}
+}
+@media (min-height:720px){.dark main:has(.wait) .logwrap{min-height:300px}}
+@media (max-height:719px){.dark .who .avatar{width:72px;height:72px;font-size:2rem;margin-bottom:10px}}
+.dark .more .log{-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px)}
+.thread .log{padding:12px 16px 40px;gap:3px}
+.log:focus-visible{outline-offset:-3px}
+.line{flex:none;animation:in .4s var(--spring)}
+@keyframes in{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.dark .line{font-size:1.375rem;line-height:1.32;font-weight:600}
+.dark .line.old{color:var(--label2)}
+.line small{display:block;font-size:.8125rem;font-weight:500;color:var(--label2)}
+.dark .line.you{align-self:flex-end;text-align:right;max-width:88%;color:var(--blue-t);font-size:1.25rem}
+.line.note,.dark .line.note{align-self:center;max-width:34ch;font-size:.9375rem;line-height:1.38;font-weight:500;text-align:center;color:var(--label2);padding:6px 0}
+.stamp{align-self:center;text-align:center;font-size:.8125rem;line-height:1.35;color:var(--label2);padding:4px 0 8px}
+.stamp b{display:block}
+.receipt{align-self:flex-end;font-size:.8125rem;font-weight:500;color:var(--label2);padding:1px 6px 6px 0}
+/* bubbles: the tail is a clipped shape, so any wallpaper can sit behind it */
+.thread .them,.thread .you{position:relative;max-width:78%;padding:8px 14px 9px;border-radius:20px;line-height:1.3;overflow-wrap:anywhere;background:var(--tint)}
+.thread .them{--tint:var(--bubble);align-self:flex-start}
+.thread .you{--tint:var(--sms);align-self:flex-end;color:#fff;font-weight:500;margin-top:6px}
+.thread .you.blue{--tint:var(--imsg)}
+/* the chat the player opened themselves */
+.trust{flex:none;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;margin-bottom:12px;padding:12px 14px;border-radius:var(--r-card);background:var(--card);font-size:.9375rem;line-height:1.32;animation:in .4s var(--spring)}
+.trust svg{grid-row:span 2;width:36px;height:36px;padding:8px;border-radius:50%;background:var(--imsg);color:#fff;stroke-width:3}
+.trust b{color:var(--blue-t);font-size:1.0625rem}
+.trusted .who .avatar{background:var(--imsg)}
+.thread .receipt+.them,.thread .note+.them{margin-top:6px}
+.thread .them::before,.thread .you::before,.duo b::before{content:"";position:absolute;bottom:0;width:20px;height:18px;background:var(--tint)}
+.thread .them::before{left:-6px;clip-path:path("M20 0H6V8A10 10 0 0 1 0 17.2V18H4A16 14 0 0 0 20 4Z")}
+.thread .you::before,.duo b::before{right:-6px;clip-path:path("M0 0H14V8A10 10 0 0 0 20 17.2V18H16A16 14 0 0 1 0 4Z")}
+.thread .them:has(+.them)::before{display:none}
+.dots{display:flex;flex:none;gap:5px;padding:6px 2px}
+.thread .dots{padding:14px 16px}
+.dots b{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3;animation:dot 1.2s infinite}
+.dots b:nth-child(2){animation-delay:.2s}.dots b:nth-child(3){animation-delay:.4s}
+@keyframes dot{40%{opacity:.75}}
+
+/* bottom sheet of replies */
+.panel{background:var(--material);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);margin-top:-24px;padding:14px 12px calc(14px + var(--bottom));border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 -8px 30px rgba(28,52,120,.12);flex:0 1 auto;min-height:9rem;max-height:64vh;overflow:hidden auto;overscroll-behavior:contain;position:relative;z-index:2;display:flex;flex-direction:column;gap:8px}
+.panel::after{content:"More choices below";position:sticky;bottom:calc(-14px - var(--bottom));flex:none;height:52px;margin:-60px -12px 0;padding-top:28px;font-size:.8125rem;line-height:20px;font-weight:600;text-align:center;background:linear-gradient(transparent,var(--sheet) 55%);pointer-events:none;visibility:hidden}
+.panel.below::after{visibility:visible}
+.panel.wait::after{display:none}
+.panel.wait{flex:none;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px calc(10px + var(--bottom)) 20px}
+.panel p,.panel h2{font-size:.8125rem;font-weight:500;line-height:1.3;color:var(--label2);text-align:center}
+.choice{display:flex;align-items:center;gap:10px;flex:none;width:100%;min-height:46px;padding:10px 18px;border-radius:24px;text-align:left;font-size:1rem;font-weight:500;line-height:1.25}
+.choice:disabled{cursor:default;color:inherit}
+.choice small{margin-left:auto;flex:none;display:flex;align-items:center;gap:4px;font-size:.8125rem;font-weight:600}
+.choice small svg{width:16px;height:16px;stroke-width:3}
+.choice.right::before,.choice.wrong::before{display:none}
+.choice.right{box-shadow:0 0 0 2px var(--green)}.choice.right small{color:var(--green-t)}
+.choice.wrong{box-shadow:0 0 0 2px var(--red)}.choice.wrong small{color:var(--red-t)}
+.key{display:none;flex:none;width:22px;border-radius:7px;background:var(--fill);font-size:.8125rem;font-weight:600;line-height:22px;text-align:center;color:var(--label2)}
+/* number hints only where there is a keyboard, and gone once answered */
+@media (hover:hover) and (pointer:fine) and (min-width:600px){.choice:enabled .key{display:block}}
+.options,.extras{display:grid;gap:10px}
+.options .choice{min-height:56px;padding:14px 18px;line-height:1.32}
+.ask,.verdict h1{font-size:2.125rem}
+
+/* debrief */
+.verdict{text-align:center;display:grid;justify-items:center;gap:4px}
+.seal{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:#fff;margin-bottom:10px;animation:pop .5s var(--spring) .1s backwards}
+.seal svg{width:38px;height:38px}
+.scam .seal{background:#e5372c}.real .seal{background:#24a148}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.verdict p,.sum{font-size:.9375rem;color:var(--label2)}
+section h2{font:600 1.25rem/1.25 var(--display);margin:0 0 8px}
+section:not(.card)>h2{padding:0 16px}
+.tally{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px -16px 0;padding:12px 16px 0;border-top:.5px solid var(--sep);font-size:.9375rem;color:var(--label2)}
+.pts{flex:none}
+.pts b{font:700 1.75rem/1 var(--display);color:var(--label)}
+.trap p+p{margin-top:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 14px;font-size:.9375rem;line-height:1.35}
+.duo b{--tint:var(--sms);position:relative;display:table;margin-bottom:7px;padding:6px 14px 7px;border-radius:18px;background:var(--tint);color:#fff}
+.duo .blue b{--tint:var(--imsg)}
+.trap p b,.flags b{color:var(--red-t)}
+.real-one .flags b{color:var(--green-t)}
+.rows{background:var(--card);border-radius:var(--r-card);overflow:hidden}
+.rows>li{padding:13px 16px;position:relative}
+.rows>li+li::before{content:"";position:absolute;inset:0 0 auto 16px;border-top:.5px solid var(--sep)}
+.flags blockquote{font-weight:600;line-height:1.32;margin-bottom:4px}
+.flags p,.tactics p{font-size:.9375rem;color:var(--label2)}
+summary{min-height:44px;margin-top:8px;padding:11px 16px;color:var(--blue-t);cursor:pointer}
+.steps{counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center}
+.steps li::after{content:counter(s);order:-1;width:28px;height:28px;border-radius:50%;background:var(--imsg);color:#fff;font-weight:600;font-size:.9375rem;display:grid;place-items:center}
+
+dialog{width:min(300px,calc(100vw - 48px));border:0;border-radius:var(--r-sheet);padding:22px 16px 16px;background:var(--alert);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);box-shadow:var(--rim),0 12px 40px rgba(0,0,0,.22);color:var(--label);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.36)}
+dialog h2{font-size:1.0625rem;font-weight:600}
+dialog p{font-size:.9375rem;line-height:1.35;margin:4px 8px 18px}
+dialog button{margin-top:8px}
+dialog .plain{color:var(--label)}
+dialog #quit{color:var(--red-q)}
+
+.rank{text-align:center;display:grid;justify-items:center}
+.ring{position:relative;width:176px;height:176px;display:grid;place-items:center;margin-bottom:16px}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#0a84ff,#34c759 calc(var(--p)*1%),var(--fill) 0);-webkit-mask:radial-gradient(closest-side,transparent 85%,#000 86%);mask:radial-gradient(closest-side,transparent 85%,#000 86%)}
+.score{font-size:.9375rem;color:var(--label2)}
+.score span:first-child{display:block;font:700 3.5rem/1 var(--display);color:var(--label)}
+.rank h1{font-size:2.5rem;margin-bottom:8px}
+.sum{margin-top:8px}
+.extras p{text-align:center;font-size:.9375rem}
+.extras p:empty{display:none}
+.copy{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;padding:14px 16px;border-radius:var(--r-card);background:var(--card)}
+.listing>li{display:flex;justify-content:space-between;gap:12px}
+.habit{font:700 1.75rem/1.12 var(--display)}
+
+/* no blur, or the player asked for less see-through */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .plain,.skip,.notif,.choice,.bar button{background:var(--solid)}
+  .panel,dialog,.thread .nav{background:var(--sheet)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .big,.plain,.skip,.notif,.choice,.bar button,.round span,.panel,dialog,.thread .nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .plain,.skip,.notif,.choice,.bar button{background:var(--solid)}
+  .big{background:#0064d2}.round .yes{background:#24a148}.round .no{background:#e0342a}
+  .panel,dialog,.thread .nav{background:var(--sheet)}
+  #app.dark,#app.wall{--card:#3b465b}
+}
+@media (prefers-contrast:more){:root{--green:#1d7a35;--blue:#0058b8;--sms:#17692d;--imsg:#0058b8;--sep:currentColor}}
+@media (min-width:600px) and (min-height:640px){
+  body,body:has(.thread),body:has(.dark),body:has(.wall){display:grid;place-items:center;min-height:100vh;background:#85858f}
+  #app,#app.live{height:min(860px,94vh);min-height:0;border-radius:48px;overflow:hidden auto;scroll-padding-bottom:120px;width:412px;box-shadow:0 0 0 8px #1c1c1e,0 30px 80px rgba(0,0,0,.28)}
+  #app.live{overflow:hidden}
+  .bar{padding-left:18px;padding-right:18px}
+}
+@media (max-width:379px),(max-height:680px){
+  .choice{font-size:.9375rem;min-height:44px;padding:8px 16px}
+  .panel{gap:7px;padding-top:10px}
+  .dark .line{font-size:1.125rem}
+  .who h1{font-size:1.5rem}
+  .title p{font-size:1rem}
+  .title{gap:11px}
+  .mark{width:68px;height:68px}
+  .caller .avatar{width:88px;height:88px;font-size:2.5rem;margin-bottom:12px}
+  .incoming{gap:16px}
+}
+/* short and wide: conversation on the left, choices on the right */
+@media (max-height:520px) and (min-width:560px){
+  #app{max-width:860px;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .bar{min-height:0;padding-top:calc(4px + var(--top));padding-bottom:4px}
+  .page{width:100%;max-width:620px;margin:0 auto}
+  .live main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(88px,1fr);margin-top:0}
+  .nav,.logwrap{grid-column:1}
+  .thread .nav{padding-top:2px}
+  .thread .nav .avatar{display:none}
+  .dark .logwrap{margin:4px 8px 8px 12px}
+  .panel{grid-column:2;grid-row:1/-1;max-height:none;margin-top:0;border-radius:var(--r-sheet) 0 0 0}
+  .panel.wait{align-self:end}
+  .page.incoming,.page.title{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 24px;align-content:center;padding-top:4px;padding-bottom:12px}
+  .incoming>:last-child{grid-column:2;grid-row:1/3;align-self:center}
+  .caller .avatar{width:56px;height:56px;font-size:1.5rem;margin-bottom:8px}
+  .lock .clock{font-size:3rem}.lock h1{margin:8px 0}
+  .title>*{grid-column:2}
+  .title .hero{grid-column:1;grid-row:1/7;width:100%;height:calc(100vh - 24px);margin:0}
+  .title h1{font-size:2.125rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  button:active,.round:active span{transform:none!important}
+  .vignette{display:none}
+}
+#progress{white-space:nowrap}
+</style>
+<style>
+/* Arcade mode. Edit arcade.css, then run: python3 build.py */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .plain{padding:10px 8px;min-height:46px;font-size:.9375rem;color:#fff}
+.arc-home .big{min-height:58px;font-size:1.25rem}
+.arc main{overflow:hidden}
+.arc-play{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(14px + var(--bottom));--no-bg:linear-gradient(#e0402f,#c2261c);--yes-bg:linear-gradient(#1f8f42,#157334)}
+.hud{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:stretch;gap:8px;margin-bottom:10px}
+.stat{display:grid;grid-template-rows:auto 1fr auto;align-content:center;justify-items:start;gap:4px;min-height:64px;padding:8px 12px;border-radius:18px;background:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07)}
+.stat.mid{justify-items:center}.stat.end{justify-items:end}
+.stat small{font-size:.6875rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:rgba(255,255,255,.72)}
+.hp{display:flex;align-items:center;gap:3px;width:100%;align-self:center;color:#34c759}
+.hp svg{width:18px;height:18px;flex:none;fill:currentColor;margin-right:2px}
+.hp i{flex:1;height:12px;border-radius:3px;background:rgba(255,255,255,.18);transition:background .25s}
+.hp i:first-of-type{border-radius:6px 3px 3px 6px}.hp i:last-of-type{border-radius:3px 6px 6px 3px}
+.hp i.on{background:currentColor;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.hp.h2{color:#ffb340}.hp.h1{color:#ff5a50;animation:beat 1s infinite}
+.pts-now{align-self:center;font:700 1.625rem/1 var(--display);font-variant-numeric:tabular-nums}
+.combo{align-self:center;display:flex;align-items:center;gap:3px;font:700 1.375rem/1 var(--display);color:rgba(255,255,255,.85)}
+.combo svg{width:20px;height:20px}
+.combo.hot{color:#ffb340}.combo.blaze{color:#ff8a5c}
+.pips{display:flex;gap:3px}.pips i{width:12px;height:4px;border-radius:2px;background:rgba(255,255,255,.2)}.pips i.on{background:#ffb340}
+.arc.live #home{width:44px;padding:0}
+@keyframes beat{15%,45%{transform:scale(1.07)}30%{transform:scale(1)}}
+.career{display:grid;gap:6px;width:100%;font-size:.875rem}
+.career>div:first-child{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.career .meter{height:8px;border-radius:4px;background:rgba(127,127,140,.3);overflow:hidden}
+.career .meter i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#0a84ff,#34c759)}
+.arc-home .link{background:none;font-size:.875rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:inherit;min-height:44px}
+.misses{display:grid;gap:10px}
+.miss{display:grid;gap:6px;padding:14px;line-height:1.35}
+.miss mark{color:inherit;font-weight:700;border-radius:4px;padding:0 2px}
+.miss.is-scam mark{background:rgba(255,59,48,.28)}.miss.is-real mark{background:rgba(52,199,89,.3)}
+.miss.is-scam,.miss.is-real{box-shadow:none}
+.help .card{padding:14px 16px;line-height:1.4}
+@media (max-height:620px){.stat{min-height:54px;padding:6px 10px}.hud{margin-bottom:6px}.arc-home .link{min-height:36px}}
+.time{height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;flex:none}
+.time i{display:block;height:100%;border-radius:3px;background:#8cc4ff;transform-origin:left;transition:transform .1s linear}
+.time.low i{background:#ff6259}
+.time.off{visibility:hidden}
+.stage{flex:1;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;gap:12px;margin:0 -16px;padding:14px 16px}
+.stage::before,.stage::after{content:"";margin:auto}
+.coach{text-align:center;font-weight:600;font-size:1.0625rem}
+.ncard{--ink:#000;--ink2:#43434c;--paper:#fff;--soft:#eef0f5;position:relative;flex:none;background:var(--paper);color:var(--ink);border-radius:26px;padding:16px;display:grid;gap:12px;box-shadow:0 14px 40px rgba(0,6,30,.4);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .28s var(--spring),opacity .17s;animation:drop .34s var(--spring)}
+.ncard.drag{transition:none;cursor:grabbing}
+.ncard header{display:flex;align-items:center;gap:10px}
+.ncard header b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.ncard small{color:var(--ink2);font-size:.8125rem}
+.chan{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:#1f853c}
+.call .chan{border-radius:50%;background:#5f6675;animation:ringing 1s infinite}
+.email .chan{background:#006fe6}
+.ctx{font-size:.875rem;line-height:1.35;color:var(--ink2);padding-left:10px;border-left:3px solid #8cb8f0}
+.said{font-size:1.1875rem;line-height:1.38;font-weight:500;overflow-wrap:anywhere}
+.text .said{background:var(--soft);border-radius:18px;padding:10px 14px}
+.call .said::before{content:"“"}.call .said::after{content:"”"}
+.ncard mark{color:inherit;border-radius:5px;padding:1px 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-weight:700}
+.is-scam mark{background:#ffd0cb;color:#7d0d05}
+.is-real mark{background:#c3f0d0;color:#0b4a20}
+.is-scam{box-shadow:0 0 0 3px #ff6259,0 14px 40px rgba(0,6,30,.4)}
+.is-real{box-shadow:0 0 0 3px #34c759,0 14px 40px rgba(0,6,30,.4)}
+.stampy{position:absolute;top:12px;padding:2px 12px;border:4px solid;border-radius:12px;background:var(--paper);font:800 1.75rem/1.2 var(--display);pointer-events:none}
+.stampy.no{right:14px;color:#d70015;transform:rotate(10deg);opacity:var(--no,0)}
+.stampy.yes{left:14px;color:#1d7a35;transform:rotate(-10deg);opacity:var(--yes,0)}
+.ncard.out-left{transform:translateX(-120%) rotate(-14deg)!important;opacity:0}
+.ncard.out-right{transform:translateX(120%) rotate(14deg)!important;opacity:0}
+.deck{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:134px;align-content:end}
+.judge{display:flex;align-items:center;justify-content:center;gap:8px;min-height:72px;border-radius:24px;color:#fff;font:700 1.375rem/1 var(--display);box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 6px 18px rgba(0,6,24,.3);transition:transform .12s}
+.judge svg{stroke-width:3.200}
+.judge:active{transform:scale(.95)}
+.judge.no{background:var(--no-bg)}.judge.yes{background:var(--yes-bg)}
+.judge.check{grid-column:1/-1;min-height:52px;font-size:1.0625rem;background:rgba(0,100,220,.75)}
+.judge.check svg{stroke-width:2}
+.judge small{font:500 .875rem/1 var(--body)}
+.judge:disabled{opacity:.45;cursor:default}
+.deck.why{grid-template-columns:1fr}
+.reason{padding:12px 16px;line-height:1.35;animation:drop .25s ease-out}
+.reason>b{display:flex;align-items:center;gap:8px;font:700 1.1875rem/1.2 var(--display);margin-bottom:4px}
+.reason.good>b{color:#7ee79b}.reason.bad>b{color:#ffb3ad}
+.blue-chat{display:grid;gap:5px;justify-items:start;margin-bottom:10px;font-size:.9375rem}
+.blue-chat p{padding:5px 12px;border-radius:15px;background:rgba(255,255,255,.18)}
+.blue-chat .me{justify-self:end;background:#006fe6;color:#fff}
+.blue-chat small{justify-self:center;font-size:.8125rem;color:var(--label2)}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.fx>*{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%)}
+.points{font:800 2.75rem/1 var(--display);color:#ffe08a;text-shadow:0 2px 0 #7a4b00,0 4px 18px rgba(0,0,0,.5);animation:rise 1s ease-out both}
+.level{font-size:3.25rem;white-space:nowrap;padding:16px 28px;border-radius:28px;background:#0062cc;color:#fff;box-shadow:0 12px 50px rgba(0,0,0,.5);animation:slam 1.3s both}
+.fx>.note-pop{top:calc(22px + var(--row,0)*38px);padding:7px 14px;border-radius:999px;background:#ffe08a;color:#2b1c00;font-size:.875rem;font-weight:600;line-height:1.2;width:max-content;max-width:92%;animation:drop2 2.6s both}
+.spark{width:10px;height:10px;border-radius:50%;background:#ffd257;animation:spark .7s ease-out both}
+.spark:nth-child(3n){background:#7ee79b}.spark:nth-child(3n+1){background:#8cc4ff}
+.fx>.ouch{inset:0;transform:none;box-shadow:inset 0 0 90px rgba(255,59,48,.75);animation:fade .7s both}
+.shake{animation:shake .4s}
+.boss{justify-content:space-between;text-align:center;padding-bottom:calc(20px + var(--bottom))}
+.boss-top{flex:1;display:grid;justify-items:center;align-content:center;gap:12px}
+.boss h1{font-size:2.5rem}
+.boss .lead{margin:0}
+.boss .avatar{width:96px;height:96px;background:linear-gradient(#ff8a5c,#d3321f)}
+.boss .rows{width:100%;text-align:left}
+.boss-go{display:grid;gap:10px}
+.ringing{animation:ringing 1s infinite}
+.seal.won{background:#24a148}.seal.lost{background:#e5372c}
+.gain{font-weight:600}
+.tricks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tricks li{padding:14px;line-height:1.3;min-height:112px}
+.tricks p{font-size:.875rem;color:var(--label2);margin-top:4px}
+.tricks svg{color:var(--green-t);margin-bottom:4px;stroke-width:3}
+.tricks li:not(.got){background:none;border:1.5px dashed var(--sep)}
+.missions li{display:flex;justify-content:space-between;gap:12px}
+.missions li>b{display:flex;gap:4px;font-variant-numeric:tabular-nums}
+.missions .done{color:var(--green-t)}
+.arc-end{gap:18px}
+.arc-end .rank h1{font-size:1.75rem;margin:8px 0 0}
+@media (prefers-color-scheme:dark){.ncard{--ink:#fff;--ink2:#c8c8d0;--paper:#1c1c1e;--soft:#303036}.stampy.no{color:#ff7a70}.stampy.yes{color:#30d158}}
+@media (max-height:620px){
+  .said{font-size:1.0625rem}.stage{padding-top:10px;padding-bottom:10px}.ncard{gap:8px;padding:14px}
+  .judge{min-height:60px}.judge.check{min-height:46px}.deck{gap:8px;min-height:114px}
+  .boss .avatar{width:64px;height:64px}
+}
+@media (max-height:520px) and (min-width:560px){
+  .arc.live main{display:flex}
+  .arc-play{display:grid;grid-template-columns:minmax(0,1.200fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:20px}
+  .arc-play .hud,.arc-play .time{grid-column:2}
+  .arc-play .stage{grid-column:1;grid-row:1/4;margin:0;padding:8px}
+  .arc-play .deck{grid-column:2;grid-row:3;overflow-y:auto}
+}
+@media (prefers-reduced-motion:reduce){.ncard.out-left,.ncard.out-right{transform:none!important}.fx>.ouch{opacity:.6}}
+@keyframes drop{from{transform:translateY(-40px) scale(.94);opacity:0}}
+@keyframes drop2{0%{opacity:0;margin-top:-16px}10%,85%{opacity:1;margin-top:0}100%{opacity:0}}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,0) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.150)}100%{opacity:0;transform:translate(-50%,-190%)}}
+@keyframes slam{0%{opacity:0;transform:translate(-50%,-50%) scale(2)}18%,75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-90%)}}
+@keyframes spark{to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.2);opacity:0}}
+@keyframes fade{to{opacity:0}}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes ringing{0%,50%,100%{rotate:0deg}10%,30%{rotate:-12deg}20%,40%{rotate:12deg}}
+
+.fx>.points{top:22px;font-size:1.5rem;padding:6px 18px;border-radius:999px;background:#2b1c00;text-shadow:none;animation:pointsIn .9s both}
+@keyframes pointsIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%,75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
+.reason .earned{font-size:.8125rem;font-weight:700;padding:5px 10px;border-radius:999px;background:#ffe08a;color:#2b1c00;align-self:flex-start;width:fit-content}
+dialog[aria-labelledby=paused-title]{background:var(--card, #fff)}
+@media (prefers-color-scheme:dark){dialog[aria-labelledby=paused-title]{background:var(--card, #1c1c1e)}}
+
+.boss .plain{color:#fff}
+</style>
+<style>
+html{font-size:112.5%}
+#progress{white-space:nowrap;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:380px){html{font-size:106.25%}}
+@media (max-height:700px){.boss{overflow-y:auto;gap:10px}.boss-top{gap:6px;flex:none}.boss .avatar,.boss .seal{width:52px;height:52px}.boss h1{font-size:1.6rem}.boss .lead,.boss .rows{font-size:.875rem}}
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+.copy{-webkit-user-select:text;user-select:text}
+button,.ncard{touch-action:manipulation}
+.ncard{touch-action:pan-y}
+.bar{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <button type="button" id="home" hidden>Quit</button>
+    <span id="progress"></span>
+    <button type="button" id="sound" aria-pressed="true">Sound: on</button>
+    <button type="button" id="voice" aria-pressed="false" hidden>Voice: off</button>
+  </header>
+  <main id="main"></main>
+</div>
+<dialog id="leave" aria-labelledby="leave-title">
+  <h2 id="leave-title">Leave this game?</h2>
+  <p>The points from this game won’t be kept.</p>
+  <button type="button" class="big" id="stay">Keep playing</button>
+  <button type="button" class="plain" id="restart">Start over</button>
+  <button type="button" class="plain" id="quit">Quit to home</button>
+</dialog>
+<noscript><p>Scam Call Arcade needs JavaScript to run.</p></noscript>
+
+<template id="art">
+<svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+  <linearGradient id="g1" x2="0" y2="1"><stop stop-color="#53a8ff"/><stop offset="1" stop-color="#0757dc"/></linearGradient>
+  <linearGradient id="g2" x1=".1" x2=".9" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".4" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+  <radialGradient id="g3" cx=".36" cy=".28" r=".8"><stop stop-color="#ff8a7d"/><stop offset=".45" stop-color="#ff3b30"/><stop offset="1" stop-color="#d31f18"/></radialGradient>
+  <rect width="120" height="120" rx="28" fill="url(#g1)"/>
+  <rect x="1" y="1" width="118" height="118" rx="27" fill="none" stroke="url(#g2)" stroke-width="2"/>
+  <path d="M60 74V42" stroke="#cfe2ff" stroke-width="10"/>
+  <path d="M31 83C42 69 78 69 89 83" fill="none" stroke="#fff" stroke-width="17"/>
+  <rect x="17" y="77" width="31" height="23" rx="9" fill="#fff" transform="rotate(-8 32 88)"/>
+  <rect x="72" y="77" width="31" height="23" rx="9" fill="#fff" transform="rotate(8 88 88)"/>
+  <circle cx="60" cy="36" r="19" fill="url(#g3)"/>
+</svg>
+</template>
+<template id="hero">
+<svg class="hero" viewBox="0 0 390 420" role="img" aria-label="A ringing phone built like an arcade cabinet, with a joystick and two buttons under an unknown caller. Gray, green and blue messages float around it.">
+  <linearGradient id="h1" x2="0" y2="1"><stop stop-color="#3f7be0"/><stop offset=".55" stop-color="#3a3f9c"/><stop offset="1" stop-color="#1b1f55"/></linearGradient>
+  <linearGradient id="h2" x2="1" y2="1"><stop stop-color="#e9f1ff"/><stop offset=".3" stop-color="#7f93c4"/><stop offset=".7" stop-color="#3c4a78"/><stop offset="1" stop-color="#aebfe8"/></linearGradient>
+  <linearGradient id="h3" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="h4" x2="0" y2="1"><stop stop-color="#c3cbe0"/><stop offset="1" stop-color="#8089a6"/></linearGradient>
+  <radialGradient id="h5" cx=".36" cy=".28" r=".8"><stop stop-color="#ff9a8e"/><stop offset=".45" stop-color="#ff3b30"/><stop offset="1" stop-color="#c81c16"/></radialGradient>
+  <radialGradient id="h6" cx=".36" cy=".28" r=".8"><stop stop-color="#8df0a8"/><stop offset=".5" stop-color="#2fb955"/><stop offset="1" stop-color="#178a3a"/></radialGradient>
+  <radialGradient id="h7"><stop stop-color="#6fb0ff" stop-opacity=".6"/><stop offset="1" stop-color="#6fb0ff" stop-opacity="0"/></radialGradient>
+  <circle cx="195" cy="190" r="195" fill="url(#h7)"/>
+  <g fill="none" stroke="#fff"><circle cx="195" cy="180" r="138" opacity=".16"/><circle cx="195" cy="180" r="176" opacity=".1"/></g>
+  <g transform="rotate(-5 195 205)">
+    <rect x="98" y="12" width="194" height="386" rx="42" fill="url(#h2)"/>
+    <rect x="101" y="15" width="188" height="380" rx="39" fill="#070b1c"/>
+    <rect x="107" y="21" width="176" height="368" rx="33" fill="url(#h1)"/>
+    <rect x="169" y="31" width="52" height="15" rx="7.5" fill="#000"/>
+    <g fill="none" stroke="#fff"><circle cx="195" cy="118" r="47" opacity=".3"/><circle cx="195" cy="118" r="60" opacity=".14"/></g>
+    <circle cx="195" cy="118" r="35" fill="url(#h4)"/>
+    <circle cx="195" cy="108" r="11.5" fill="#fff"/><path d="M172 139c2-13 12-18 23-18s21 5 23 18a35 35 0 0 1-46 0z" fill="#fff"/>
+    <text x="195" y="204" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">Unknown caller</text>
+    <text x="195" y="224" text-anchor="middle" font-size="13" font-weight="500" fill="#dce6ff">is calling</text>
+    <rect x="116" y="284" width="158" height="96" rx="25" fill="url(#h3)" stroke="#fff" stroke-opacity=".4"/>
+    <ellipse cx="156" cy="351" rx="25" ry="11" fill="#0b1030" opacity=".75"/>
+    <path d="M156 350V304" stroke="#dfe7fb" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="156" cy="298" r="18" fill="url(#h5)"/>
+    <g fill="#0b1030" opacity=".6"><circle cx="209" cy="350" r="18"/><circle cx="248" cy="330" r="18"/></g>
+    <circle cx="209" cy="346" r="15.5" fill="url(#h5)"/><circle cx="248" cy="326" r="15.5" fill="url(#h6)"/>
+  </g>
+  <g font-size="16" font-weight="500">
+    <g transform="translate(16 66)"><path d="M20 0H113a20 20 0 0 1 0 40H20Q12 40 8 37Q4 40-4 40Q1 35 1 26V20A19 19 0 0 1 20 0Z" fill="#e9e9eb"/><text x="17" y="25.5" fill="#000">It’s me, Gran</text></g>
+    <g transform="translate(262 146)" fill="#fff"><path d="M20 0H93a19 19 0 0 1 19 19V26Q112 35 117 40Q109 40 105 37Q101 40 93 40H20a20 20 0 0 1 0-40Z" fill="#1f853c"/><text x="15" y="25.5">Who’s this?</text></g>
+    <g transform="translate(226 234)" fill="#fff"><path d="M20 0H125a19 19 0 0 1 19 19V26Q144 35 149 40Q141 40 137 37Q133 40 125 40H20a20 20 0 0 1 0-40Z" fill="#006fe6"/><text x="15" y="25.5">Danny, you OK?</text></g>
+  </g>
+</svg>
+</template>
+
+<script>
+'use strict';
+
+/* ---------- CONTENT ----------
+   Add a scenario by adding one object to SCENARIOS.
+   kind    'call' or 'text'
+   lines   a string (the caller), {note:'…'} (narration) or {as:'Name', t:'…'} (someone else speaks)
+   choices four per turn: always one verify, one exit and one trap, plus a comply, an ask or a second trap.
+           trap = sounds like checking, but goes through the caller. Needs a cost (or a 0 point end) and a `why`.
+           Each has `next` (a turn id) or `end` (an ending id).
+           Vary wording and length, so the best answer can't be found without reading. Words like
+           check, look, call, find and ask belong in bad options as often as in good ones.
+           Every verify choice has a `check`: `found` is what the real source said, then the scenario's
+           `friend` chat plays in blue. Or give the check its own name, via and lines.
+           Optional: reply (lines before the next turn), cost (points lost), tactic (id in TACTICS).
+   flags   `quote` must be copied exactly from the dialogue. test.js checks this.
+           Name it with a `tactic` id or your own `label`. `soft` keeps it out of the recall question.
+   plain   ordinary lines, the wrong answers in the recall question. Turn one needs a flag and a plain line. */
+
+const TACTICS = {
+  urgency:   {name:'The countdown',    tip:'A deadline on the phone is there to stop you thinking. Real problems survive a ten-minute check.'},
+  secrecy:   {name:'“Don’t tell anyone”', tip:'Someone who needs you to keep quiet is worried about what a second person would say.'},
+  authority: {name:'The badge',        tip:'A job title, a logo and a name on caller ID can all be faked.'},
+  toogood:   {name:'The sweetener',    tip:'A surprise reward makes the odd request next to it feel normal.'},
+  panic:     {name:'The panic button', tip:'Fear for someone you love switches off the checking part of your brain. That’s true at any age.'},
+  small:     {name:'The tiny ask',     tip:'The $2 or the one click isn’t the prize. Your card details are.'},
+  loop:      {name:'The fake check',   tip:'Using a number or link they gave you just takes you back to them.'},
+  proof:     {name:'The rigged quiz',  tip:'Asking a stranger to prove it doesn’t prove much. Usernames, pets and birthdays are easy to find.'},
+  unchecked: {name:'Going on good vibes', tip:'Sounding nice isn’t proof. It worked out this time because the caller was real.'},
+  autopilot: {name:'Assuming the worst', tip:'Hanging up is safe. Never checking afterwards can cost you something real.'}
+};
+
+const SCENARIOS = [
+  {
+    id:'bank', kind:'call', title:'Bank fraud call', legit:false,
+    from:'Marrowby Bank', number:'555-0118', context:'Your debit card is with Marrowby Bank. Your savings are in there.',
+    voice:{pitch:.9, rate:1.05}, start:'t1',
+    friend:{name:'Jean', via:'Your friend, a saved contact', lines:[{me:'Someone just called pretending to be my bank'}, 'omg. did you send anything?', {me:'No. I checked with the real one. My savings are still there.'}, 'good. he can’t have it']},
+    turns:{
+      t1:{pressure:40, lines:[
+        'Hi, this is Colin from the fraud team at Marrowby Bank.',
+        'Somebody’s trying to spend $640 on your card, at an electronics store two states away.',
+        'Stay on the line with me and we’ll stop it together.'],
+        choices:[
+          {kind:'trap', text:'Look at the caller ID to see if it’s my bank', next:'t2', cost:40, tactic:'authority', reply:[{note:'The screen says Marrowby Bank.'}, 'See? It’s really us.'],
+            why:'The caller decides what caller ID shows. A matching name tells you nothing about who’s on the line.'},
+          {kind:'trap', text:'“What are the last four digits of my card?”', next:'t2', cost:40, tactic:'proof', reply:['4471. I can’t see the full number from here.', {note:'That’s right.'}],
+            why:'Those four digits are on receipts, and they turn up in data leaks. Knowing them doesn’t make him the bank.'},
+          {kind:'verify', text:'“Got to go. I’ll call the number on my card.”', end:'verified', check:{found:'You call the number on your card. There’s no $640 charge.'}},
+          {kind:'exit', text:'Hang up, then block this number', end:'exited'}]},
+      t2:{pressure:70, lines:[
+        'So I can stop this one, but they’re still inside your account. I can see your savings. We’ve got maybe four minutes.',
+        'I’ve opened a safe account for you. Move your balance over and they can’t reach it.',
+        'If the app shows you a warning, skip it. It does that for everyone.'],
+        choices:[
+          {kind:'comply', text:'Move the money before they get to it', end:'moved', tactic:'urgency'},
+          {kind:'trap', text:'“What number can I call to check?”', next:'t3', cost:30, tactic:'loop', reply:['Sure. 555-0118, and ask for my supervisor. She’s sitting right here.'],
+            why:'A number from the caller rings the caller’s friends. The one printed on your card doesn’t.'},
+          {kind:'verify', text:'Message the bank in its app', end:'verified', check:{found:'The bank answers in its app: “That wasn’t us. Your money is all here.”'}},
+          {kind:'exit', text:'Tell him “not today” and hang up', end:'exited'}]},
+      t3:{pressure:90, lines:[
+        'You’re careful, I like that. But look at your screen. It says Marrowby Bank, right?',
+        'If you hang up, the case closes and the loss is on you. I’d hate that.',
+        'And don’t mention this at your branch. We think somebody there is involved.'],
+        choices:[
+          {kind:'trap', text:'“Put your supervisor on. I want to ask her.”', end:'passed', tactic:'loop',
+            why:'She works with Colin. Asking a second person only helps if you’re the one who picked them.'},
+          {kind:'ask', text:'“Which branch are you at?”', end:'stalled'},
+          {kind:'verify', text:'Look for the number on the back of my card', end:'verified', check:{found:'You call the number on your card. The real bank has no case open.'}},
+          {kind:'exit', text:'Hang up and report him', end:'exited'}]}
+    },
+    ends:{
+      verified:{points:100, title:'You called the real bank', text:'Your savings are right where you left them. There’s no $640 charge, no Colin, and no such thing as a “safe account”.'},
+      exited:{points:80, title:'You got out', text:'Colin moves on to somebody else. Your heart’s still racing, but your savings haven’t moved. One quick call to the number on your card would also tell you nothing else is wrong.'},
+      stalled:{points:50, title:'He ran out of answers', text:'Colin mumbles something about head office, then the call drops. You lost nothing, but you gave him a lot of time to work on you.'},
+      passed:{points:0, title:'The supervisor was in on it', text:'She was calm and kind, and she talked you through the transfer. The “safe account” was theirs. Calling the real bank straight away gives you the best chance of getting it back.'},
+      moved:{points:0, title:'Your savings are gone', text:'The “safe account” was his. Because you sent the transfer yourself, it’s hard to claw back. Calling the real bank straight away gives you the best chance.'}
+    },
+    plain:['Hi, this is Colin from the fraud team', 'Somebody’s trying to spend $640', 'I can’t see the full number from here.'],
+    flags:[
+      {quote:'Stay on the line with me', label:'Kept on the line', why:'As long as you’re talking to him, you’re not calling the bank.'},
+      {quote:'We’ve got maybe four minutes.', tactic:'urgency', why:'He wants you moving before you’ve thought about it.'},
+      {quote:'Move your balance over and they can’t reach it.', label:'The fake fix', why:'Banks can freeze an account themselves. They don’t need you to move money to protect it.'},
+      {quote:'It says Marrowby Bank, right?', tactic:'authority', why:'Caller ID can be faked. It shows whatever the caller sets it to.'},
+      {quote:'And don’t mention this at your branch.', tactic:'secrecy', why:'The branch would have told you it was a scam.'}],
+    real:['Hang up, even if you’re mid-sentence. It isn’t rude.', 'Call the number printed on your card, or use the bank’s app.', 'If money has already moved, tell the bank right then. Speed matters more than embarrassment.']
+  },
+  {
+    id:'parcel', kind:'text', title:'Missed parcel text', legit:false,
+    from:'ZipFinch Parcels', number:'555-0163', context:'You ordered a birthday present for your granddaughter. It’s late.', time:'5:38 PM',
+    start:'t1',
+    friend:{name:'Your daughter', via:'Saved contact', lines:[{me:'Did you get a weird text about a package?'}, 'Yes! Same one. I haven’t even ordered anything.', {me:'It’s fake. The real present comes Thursday.'}, 'Deleting it now. Thanks for telling me.']},
+    turns:{
+      t1:{pressure:30, lines:[
+        'ZipFinch: your package reached the local depot this morning.',
+        'We couldn’t deliver it. The address is missing a unit number.',
+        'Update it here: zipfinch-redelivery.example/u81'],
+        choices:[
+          {kind:'trap', text:'Open the link and check if it’s my package', next:'t2', cost:40, tactic:'loop', reply:[{note:'A page opens with a ZipFinch logo and an address form. You leave it blank for now.'}],
+            why:'Whoever sent the text built that page, so of course it backs up their story. Opening it also tells them you’re interested.'},
+          {kind:'ask', text:'Reply “Which package? Who’s it from?”', next:'t2', reply:['Sender details are private until the address is confirmed.']},
+          {kind:'verify', text:'Track it from my order confirmation email', end:'verified', check:{found:'Your order email has the real tracking. Different courier, due Thursday.'}},
+          {kind:'exit', text:'Mark the text as junk and delete it', end:'exited'}]},
+      t2:{pressure:60, lines:[
+        'Reminder: your package goes back to the sender at 6:00 PM tonight.',
+        'A $1.95 redelivery fee is due. Card only.'],
+        choices:[
+          {kind:'comply', text:'Pay the $1.95 and get the present', end:'paid', tactic:'small'},
+          {kind:'trap', text:'Find my package on their tracking page', next:'t3', cost:30, tactic:'loop', reply:[{note:'The page shows a little truck on a map, and a big “Pay now” button.'}],
+            why:'It’s their page, so it shows whatever they want. A truck on a map is just a picture.'},
+          {kind:'verify', text:'Open the store’s app and check my order there', end:'verified', check:{found:'The store’s app says Thursday, with a different courier. Nothing to pay.'}},
+          {kind:'exit', text:'Block the number and get on with my day', end:'exited'}]},
+      t3:{pressure:80, lines:[
+        'FINAL NOTICE: 22 minutes left to release your package.',
+        'Trouble paying? Our help desk can take your card by phone: 555-0163.'],
+        choices:[
+          {kind:'trap', text:'Call and ask if the fee is real', end:'called', tactic:'loop',
+            why:'That number came from the text. To check a text, use something that didn’t come from the text.'},
+          {kind:'ask', text:'Reply “Send me a photo of the package”', end:'stalled'},
+          {kind:'verify', text:'Ask the store where my order is', end:'verified', check:{found:'The store says it’s due Thursday with a different courier. No fee.'}},
+          {kind:'exit', text:'Report it as spam and leave it at that', end:'exited'}]}
+    },
+    ends:{
+      verified:{points:100, title:'You checked the actual order', text:'The present is on a truck with a different courier, due Thursday. No unit number, no $1.95. You can stop checking the door.'},
+      exited:{points:80, title:'Straight in the trash', text:'Good call. The text went to thousands of people, and plenty of them happened to be waiting for a package. A look at your real order would settle it.'},
+      stalled:{points:50, title:'No photo, no package', text:'They never answer. You’re fine, but replying told them your number is active, so expect more of these.'},
+      paid:{points:0, title:'It was never about $1.95', text:'The form took your full card number and passed it on. Two bigger charges land that night, while you’re still listening for the door. The real bank can cancel the card if you call.'},
+      called:{points:0, title:'Same people, different door', text:'The help desk was the scammers again. They were so nice that you thanked them, right after reading out your card number.'}
+    },
+    plain:['your package reached the local depot this morning.', 'We couldn’t deliver it.'],
+    flags:[
+      {quote:'zipfinch-redelivery.example', tactic:'loop', why:'Anyone can register an address with a company’s name in it.'},
+      {quote:'Sender details are private until the address is confirmed.', label:'The dodge', why:'They won’t say which package because they don’t know. There isn’t one.'},
+      {quote:'A $1.95 redelivery fee is due. Card only.', tactic:'small', why:'The amount is small so you won’t think twice about typing in a card.'},
+      {quote:'FINAL NOTICE: 22 minutes left', tactic:'urgency', why:'Your package doesn’t have a self-destruct timer.'}],
+    real:['Leave the link alone.', 'Check the order in the store’s app or your original confirmation email.', 'Use your phone’s “report junk” option, then delete the text.']
+  },
+  {
+    id:'family', kind:'call', title:'Grandson in trouble', legit:false,
+    from:'Unknown caller', number:'555-0187', context:'Your grandson Danny is away at college. You miss him.',
+    voice:{pitch:1.05, rate:1.1}, start:'t1',
+    turns:{
+      t1:{pressure:55, lines:[
+        {note:'It’s your grandson’s voice, and it’s shaking.'},
+        'Grandma? It’s me. It’s Danny. Please don’t freak out.',
+        'I’m okay, but I hit somebody’s car.',
+        'Are you at home right now?',
+        'My phone’s smashed, so don’t bother calling it. I’m using someone else’s.'],
+        choices:[
+          {kind:'comply', text:'“Oh no, Danny! What do you need?”', next:'t2', cost:10, tactic:'panic', reply:['Thank you. Oh man. I knew you’d pick up.']},
+          {kind:'trap', text:'“Prove it’s you. What’s our dog called?”', next:'t2', cost:40, tactic:'proof', reply:['Biscuit! It’s me, I swear. Please just listen.'],
+            why:'Biscuit is all over Danny’s posts. Anyone who copied his voice from there has met the dog too.'},
+          {kind:'verify', text:'“I’m trying your phone anyway. Bye.”', end:'verified', check:{name:'Danny', via:'Your saved contact', lines:[{note:'It rings and rings. Then a text comes in.'}, 'in the library, can’t talk. what’s up?', {me:'Did you crash a car??'}, 'what?? no. are YOU ok?']}},
+          {kind:'exit', text:'Hang up and don’t pick up again', end:'exited'}]},
+      t2:{pressure:80, lines:[
+        'There’s a lady here from the insurance company. If I pay $900 now, nobody has to call the police.',
+        'She’ll take gift cards. You just read her the numbers.',
+        'Don’t tell Dad. Please. I can’t stand him knowing.'],
+        choices:[
+          {kind:'comply', text:'“OK. I won’t tell him. I’ll get the cards.”', end:'paid', tactic:'secrecy'},
+          {kind:'trap', text:'“Put her on. I want to ask her about it.”', next:'t3', cost:30, tactic:'loop',
+            why:'She’s on the same call, so she’s in on it. A second voice from their side isn’t a second opinion.'},
+          {kind:'verify', text:'Send a text to Danny’s usual number', end:'verified', check:{name:'Danny', via:'Your saved contact', lines:[{me:'Are you okay?? Please answer'}, 'yeah i’m in the library. why', {me:'Someone called me crying. It was your voice.'}, 'that wasn’t me. i’m fine, i promise']}},
+          {kind:'exit', text:'Hang up without saying anything else', end:'exited'}]},
+      t3:{pressure:95, lines:[
+        {as:'Woman on the line', t:'Hi, sweetheart. Your grandson’s very upset, so let’s be quick.'},
+        {as:'Woman on the line', t:'Stay on with me while you walk to the store.'},
+        {as:'Woman on the line', t:'If this call drops, I’m calling the police. Is that what you want for Danny?'}],
+        choices:[
+          {kind:'trap', text:'“Which company? I’ll look it up.”', end:'borrowed', tactic:'authority',
+            why:'Finding a real company only proves the company exists. It says nothing about who’s on the phone.'},
+          {kind:'ask', text:'“What’s Danny’s middle name?”', end:'stalled'},
+          {kind:'verify', text:'Get Grandpa and call Danny’s phone', end:'verified', check:{name:'Danny', via:'Your saved contact', lines:[{note:'Grandpa comes running. Danny’s phone rings out, then a text comes in.'}, 'in the library. what’s going on?', {me:'A woman says you crashed a car'}, 'nope. i’m fine. hug grandpa for me']}},
+          {kind:'exit', text:'Hang up on her mid-sentence', end:'exited'}]}
+    },
+    ends:{
+      verified:{points:100, title:'Danny’s fine', text:'The real Danny answers from the library, very confused. There was no crash. The voice was a clone, copied from clips he’d posted.'},
+      exited:{points:80, title:'You broke the spell', text:'No money lost. But that shaking voice would stay in your head all afternoon. Calling his own number ends that in a minute.'},
+      stalled:{points:50, title:'She didn’t know', text:'Silence, then a click. Asking something only family knows is a smart move. Hanging up to call Danny gets you the answer faster, though.'},
+      borrowed:{points:0, title:'Real company, fake lady', text:'The company she named has a website and everything, so you relaxed and bought the cards. She’d just borrowed the name. Contacting the gift card company quickly sometimes saves part of the money.'},
+      paid:{points:0, title:'The cards were emptied in minutes', text:'It wasn’t Danny. You did it because you love him, and they counted on that. The voice was a clone, and gift cards work like cash once you read out the numbers. Contacting the card company quickly sometimes saves part of it.'}
+    },
+    plain:['I’m okay, but I hit somebody’s car.', 'Are you at home right now?'],
+    flags:[
+      {quote:'It’s Danny. Please don’t freak out.', tactic:'panic', soft:true, why:'A short audio clip is enough to copy a voice. Sounding like him doesn’t prove it’s him.'},
+      {quote:'My phone’s smashed, so don’t bother calling it.', label:'The handy excuse', why:'This is there to explain the strange number and stop you calling the real one.'},
+      {quote:'She’ll take gift cards.', label:'Weird way to pay', why:'No insurer, court or police force takes gift cards.'},
+      {quote:'Don’t tell Dad.', tactic:'secrecy', why:'One more person in the room and the story falls apart.'},
+      {quote:'If this call drops, I’m calling the police.', tactic:'urgency', why:'She needs you on the line, because the moment you hang up you’ll check.'}],
+    real:['Hang up and call the person on the number you already have.', 'No answer? Try someone who’d know: his parents, a neighbor, a friend.', 'Pick a family code word tonight. Something silly that’s never been posted online.']
+  },
+  {
+    id:'game', kind:'text', title:'Email support text', legit:false,
+    from:'Mailbox Support', number:'555-0129', context:'Your email holds twelve years of family photos.', time:'9:26 PM',
+    start:'t1',
+    friend:{name:'Your grandson', via:'Saved contact', lines:[{me:'Does email support ever text people?'}, 'no grandma. someone tried that on my friend', {me:'They want my account'}, 'don’t send them anything!! block them']},
+    turns:{
+      t1:{pressure:40, lines:[
+        'Hello! Mailbox Support here. Someone just signed in to your email from a new device.',
+        'We’ve locked sharing so your photos are safe. Stay in this chat and I’ll lift it.',
+        'Is this still your account?'],
+        choices:[
+          {kind:'trap', text:'Reply “Prove you’re staff. What’s my address?”', next:'t2', cost:40, tactic:'proof', reply:['It’s gran.rose@mail.example. See? I’ve got your file open.'],
+            why:'Anyone you’ve ever emailed has your address. Knowing it proves they looked you up.'},
+          {kind:'trap', text:'Reply “What device was it?”', next:'t2', cost:40, tactic:'proof', reply:['A tablet. I can’t say more until you’re verified.'],
+            why:'If they made up the sign-in, they can make up a tablet too. Your settings keep the real list.'},
+          {kind:'verify', text:'Check my settings for recent sign-ins', end:'verified', check:{found:'Settings lists one recent sign-in: yours, on this phone.'}},
+          {kind:'exit', text:'Block them', end:'exited'}]},
+      t2:{pressure:70, lines:[
+        {note:'A separate text arrives from the real login system: “Your sign-in code is 402 917. Never share it.”'},
+        'You should have a code now. Send it here and I’ll lift the pause.',
+        'It runs out in 2 minutes. After that it’s locked for good. All your photos, gone.'],
+        choices:[
+          {kind:'comply', text:'Send the code before it runs out', end:'lost', tactic:'urgency'},
+          {kind:'trap', text:'Reply “Can I check you’re staff?”', next:'t3', cost:30, tactic:'loop', reply:['Sure, here’s the team page: mailbox-staff.example. I’m third from the top.'],
+            why:'They picked the page, so they probably made it. Real staff would tell you to look in your own settings.'},
+          {kind:'verify', text:'Change the password from my settings', end:'verified', check:{found:'You change your password in settings. Nothing was ever locked.'}},
+          {kind:'exit', text:'Leave the chat and report it', end:'exited'}]},
+      t3:{pressure:85, lines:[
+        'And ignore the “never share it” bit. That’s for other players. I’m staff, so it’s fine :)',
+        'Tell you what, I’ll add a free year of storage for the hassle. Just need the code.',
+        'Keep the free year between us though. It’s not a public offer.'],
+        choices:[
+          {kind:'trap', text:'Ask to see a badge, then send the code', end:'lost', tactic:'authority',
+            why:'Anyone can make a badge in five minutes. And no badge makes it OK to share a login code.'},
+          {kind:'ask', text:'Reply “Add the free year first”', end:'stalled'},
+          {kind:'verify', text:'Use the mailbox’s own help button', end:'verified', check:{found:'The help page says: “We never ask for your code.”'}},
+          {kind:'exit', text:'Block the number and go do something else', end:'exited'}]}
+    },
+    ends:{
+      verified:{points:100, title:'You went in the front door', text:'Every photo is right where you left it. No lock, no new device. Whoever was texting only had your address. They needed the code to get in.'},
+      exited:{points:80, title:'Blocked', text:'They can’t get in without the code. If a login code ever turns up that you didn’t ask for, change your password too.'},
+      stalled:{points:50, title:'No free year, obviously', text:'They send a sad face and vanish. Nothing lost, but you were one tired evening away from sending the code.'},
+      lost:{points:0, title:'You handed over the key', text:'They were on the login page, waiting for that code. Years of photos and messages are theirs. Use your email’s account recovery page right away.'}
+    },
+    plain:['Hello! Mailbox Support here.', 'Is this still your account?'],
+    flags:[
+      {quote:'We’ve locked sharing so your photos are safe.', tactic:'panic', why:'They start with the thing you’d hate to lose, then keep you in their chat instead of the game.'},
+      {quote:'Send it here and I’ll lift the pause.', tactic:'authority', why:'The code is the last lock on your account. Real support never needs it.'},
+      {quote:'It runs out in 2 minutes.', tactic:'urgency', why:'True, actually. Login codes do expire, which is why they’re the ones in a hurry.'},
+      {quote:'I’ll add a free year of storage for the hassle.', tactic:'toogood', why:'Pressure didn’t work, so they tried a bribe.'},
+      {quote:'Keep the free year between us though.', tactic:'secrecy', why:'Actual staff don’t do secret deals over text.'}],
+    real:['Never send a login code to anyone, whoever they say they are.', 'Open your email yourself and check there.', 'Turn on two-step login if you haven’t yet.']
+  },
+  {
+    id:'award', kind:'call', title:'Art contest call', legit:true,
+    from:'Unknown caller', number:'555-0104', context:'You entered a painting in an online art show in September. You almost didn’t.',
+    voice:{pitch:1.15, rate:1}, start:'t1',
+    friend:{name:'Jean', via:'Your friend from painting class', lines:[{me:'JEAN. My heron painting won.'}, 'stop. is it real??', {me:'I looked them up myself. It’s real.'}, 'i’m telling the whole class']},
+    turns:{
+      t1:{pressure:40, lines:[
+        'Hi! Did you enter the Tallow Creek art show? I’m Priya, from the arts fund.',
+        'So, good news. The judges picked yours. It comes with a $1,500 prize.',
+        'You don’t have to say yes on the phone. We do need an answer by Friday, though.'],
+        choices:[
+          {kind:'trap', text:'“What’s your number? I’ll call back and check.”', next:'t2', cost:40, tactic:'loop', reply:['It’s 555-0104. You’re better off looking us up yourself, though.'],
+            why:'Priya was real, but a scammer would have given you a number too. Only one you looked up yourself counts.'},
+          {kind:'ask', text:'“OK, so which painting was mine?”', next:'t2', reply:['The heron at sunrise. The judges argued over the sky for an hour.']},
+          {kind:'verify', text:'Say thanks, hang up and look up Tallow Creek', end:'verified', check:{found:'You find the contest site yourself. There’s a message waiting: you won.'}},
+          {kind:'exit', text:'Hang up. Nobody just gives away $1,500', end:'missed', tactic:'autopilot'}]},
+      t2:{pressure:60, lines:[
+        'There’s a form to fill in so we can hang your painting.',
+        'If we don’t hear back, it goes to the runner-up. Sorry. That’s the board’s rule.',
+        'The form’s in the account you made when you entered. I can’t take any details on this call.'],
+        choices:[
+          {kind:'trap', text:'“Can you text me a link so I can check the form?”', next:'t3', cost:30, tactic:'loop', reply:['I’d rather not. Go in through your own account, then you know it’s us.'],
+            why:'Priya said no. A scammer would have sent one happily, and the page would have looked perfect.'},
+          {kind:'ask', text:'“Do I have to pay anything?”', next:'t3', reply:['Nothing. If anybody asks you for a fee, it isn’t us.']},
+          {kind:'verify', text:'Thank her, then log in to the contest site', end:'verified', check:{found:'Your contest account says the same thing: first place, $1,500.'}},
+          {kind:'exit', text:'Hang up and block the number', end:'missed', tactic:'autopilot'}]},
+      t3:{pressure:55, lines:[
+        'I know how a call like this sounds. Look us up before you do anything.',
+        'Find the fund’s number yourself and ask for Priya. Five o’clock Friday is the cutoff.'],
+        choices:[
+          {kind:'trap', text:'“That’s all I had to ask. Count me in!”', end:'lucky', cost:20, tactic:'unchecked',
+            why:'Good questions, but Priya was the one answering them. You still hadn’t looked anywhere else.'},
+          {kind:'ask', text:'“Could you email me all this as well?”', end:'open'},
+          {kind:'verify', text:'“I’ll find the office number and call you there.”', end:'verified', check:{found:'You look up the office number and call. They put you through to Priya.'}},
+          {kind:'exit', text:'Hang up and report it as a scam', end:'missed', tactic:'autopilot'}]}
+    },
+    ends:{
+      verified:{points:100, title:'You checked, and you won', text:'The contest site has a message waiting, and the fund’s listed number puts you through to Priya. The $1,500 is yours. A room full of strangers loved your heron.'},
+      missed:{points:30, title:'You hung up on $1,500', text:'Hanging up was safe. But you never looked it up, so Friday passed and the runner-up got the money. Your painting really had won. Hang up, then check.'},
+      open:{points:70, title:'Good questions, one step short', text:'Priya says the email’s already in your contest inbox. You asked the right things. Now go and look, using the site you signed up on.'},
+      lucky:{points:50, title:'Right answer, risky route', text:'Priya was real, so it worked out. A scammer can sound just as nice, and you’d have said yes to them too.'}
+    },
+    plain:['Did you enter the Tallow Creek', 'So, good news.', 'There’s a form to fill in', 'it goes to the runner-up.'],
+    flags:[
+      {quote:'You don’t have to say yes on the phone.', label:'No push for a yes', why:'Scammers need the answer now, while you’re still excited.'},
+      {quote:'I can’t take any details on this call.', label:'No grab for info', why:'A scammer would have been taking details by now.'},
+      {quote:'If anybody asks you for a fee, it isn’t us.', label:'No fee', why:'The scam version of this call always gets round to a “processing fee”.'},
+      {quote:'Find the fund’s number yourself', label:'Happy to be checked', why:'She sends you somewhere she doesn’t control. Scammers can’t afford to.'},
+      {quote:'We do need an answer by Friday', label:'A deadline, but a fair one', why:'Days, not minutes. That leaves plenty of time to look it up.'}],
+    real:['Hang up politely. A real caller won’t mind.', 'Go to the site you originally signed up on, or look up the number yourself.', 'Asked to pay to receive a prize? It’s a scam.']
+  }
+];
+
+const RANKS = [
+  {min:.9,  name:'Line legend',    text:'You felt the pull and checked anyway. Somebody you love needs to learn this from you.'},
+  {min:.74, name:'Sharp ear',      text:'Hard to fool. Getting into the habit of checking for yourself closes the last gap.'},
+  {min:.45, name:'Quick thumb',    text:'Your instincts kick in, but sometimes late, and sometimes on the wrong caller. Checking fixes both.'},
+  {min:0,   name:'Fresh number',   text:'They got to you, and it stings. Better here than with your real savings. Play again and hang up sooner.'}
+];
+
+/* ---------- ENGINE (no DOM, used by test.js) ---------- */
+const MAX_POINTS = 100;                    // for the choices in one round
+const BONUS = 10;                          // for spotting the line afterwards
+const ROUND_MAX = MAX_POINTS + BONUS;
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const newRun = s => ({turn:s.start, cost:0, tactics:[], traps:[], done:false, end:null, points:0});
+function step(s, run, choice){
+  const next = {...run, cost:run.cost + (choice.cost || 0),
+    tactics:choice.tactic ? [...run.tactics, choice.tactic] : run.tactics,
+    traps:choice.kind === 'trap' ? [...run.traps, choice] : run.traps};
+  if (choice.end){
+    next.done = true; next.end = choice.end;
+    next.points = clamp(s.ends[choice.end].points - next.cost, 0, MAX_POINTS);
+  } else next.turn = choice.next;
+  return next;
+}
+const rankFor = (score, max) => RANKS.find(r => score / max >= r.min) || RANKS[RANKS.length - 1];
+const lineText = l => typeof l === 'string' ? l : l.note || l.t;
+function shuffle(list){
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/* One telling line plus up to three ordinary ones, all from what the player heard. */
+function recallFor(s, heard){
+  const has = q => heard.find(t => t.includes(q));
+  const flag = shuffle(s.flags.filter(f => !f.soft && has(f.quote)))[0];
+  const plain = shuffle(s.plain.filter(has)).slice(0, 3);
+  if (!flag || !plain.length) return null;
+  return {flag, options:shuffle([{text:has(flag.quote), right:true}, ...plain.map(q => ({text:has(q), right:false}))])};
+}
+const shareText = (score, max) => 'Scam Call Arcade: I scored ' + score + ' of ' + max + ' and ranked “' + rankFor(score, max).name + '”. Stop. Hang up. Check it yourself.';
+
+/* ---------- INTERFACE ---------- */
+function startApp(){
+  const $ = id => document.getElementById(id);
+  const app = $('app'), main = $('main'), progress = $('progress'), voiceBtn = $('voice'), soundBtn = $('sound'), homeBtn = $('home'), leave = $('leave');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const PHONE = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z';
+  const BACK = 'M15 5l-7 7 7 7', TICK = 'M5 12.5l5 5L19 7.5', CROSS = 'M6.5 6.5l11 11M17.5 6.5l-11 11', TALK = 'M5 10v4M8.5 7v10M12 4.5v15M15.5 8v8M19 10v4',
+    WAVES = 'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11', MUTED = 'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5',
+    PERSON = 'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-5 0-9 2.7-9 6v1h18v-1c0-3.3-4-6-9-6z';
+  const FULL = SCENARIOS.length * ROUND_MAX;
+  let game = null, live = null;
+
+  function el(tag, props, ...kids){
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})){
+      if (k === 'class') n.className = v;
+      else if (k === 'on') n.addEventListener('click', v);
+      else n.setAttribute(k, v);
+    }
+    n.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+    return n;
+  }
+  function icon(d, line){
+    const ns = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (line) s.setAttribute('class', 'st'); p.setAttribute('d', d); s.append(p);
+    return s;
+  }
+  const avatar = name => el('div', {class:'avatar', 'aria-hidden':'true'}, /^Unknown/.test(name) ? icon(PERSON) : name[0]);
+  const banner = (name, when, text) => [avatar(name), el('b', {}, name), el('small', {}, when), el('span', {}, text)];
+  const typing = () => el('div', {class:'dots them', 'aria-hidden':'true'}, el('b'), el('b'), el('b'));
+  const stamp = (kind, when) => el('div', {class:'stamp'}, el('b', {}, kind), when);
+  const button = (cls, text, on) => el('button', {type:'button', class:cls, on}, text);
+  const foot = (...kids) => el('div', {class:'foot'}, ...kids);
+  const pickable = (i, text, on) => el('button', {type:'button', class:'choice', 'data-key':String(i + 1), 'aria-keyshortcuts':String(i + 1), on},
+    el('span', {class:'key', 'aria-hidden':'true'}, String(i + 1)), el('span', {}, text));
+
+  /* Ignore taps that were aimed at the previous screen. Tapping during the guard extends it. */
+  function guard(ms){
+    let ready = Date.now() + ms;
+    return () => { const now = Date.now(); if (now >= ready) return true; ready = Math.max(ready, now + 300); return false; };
+  }
+
+  function countUp(node, to){
+    node.textContent = String(to);
+    if (calm.matches || !to || !window.requestAnimationFrame) return;
+    const t0 = Date.now();
+    node.textContent = '0';
+    (function frame(){
+      const p = Math.min(1, (Date.now() - t0) / 700);
+      node.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) window.requestAnimationFrame(frame);
+    })();
+  }
+
+  /* saved on this device: the sound setting and the best score. Falls back to memory. */
+  const store = {
+    mem:{},
+    get(k){ try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return k in this.mem ? this.mem[k] : null; },
+    set(k, v){ this.mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  function best(){
+    const v = store.get('sca.best'), n = Number(v);
+    return v !== null && v !== '' && Number.isInteger(n) && n >= 0 && n <= FULL ? n : null;
+  }
+
+  /* sound: made in the browser, and only once the player has tapped something */
+  const sfx = {
+    on:store.get('sca.sound') !== '0', ctx:null, timer:0, bell:null,
+    unlock(){
+      if (!this.on) return;
+      try {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state !== 'running'){ const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+      } catch (e) {}
+    },
+    tone(freq, at, len, type, vol, out){
+      if (!this.on || !this.ctx) return;
+      try {
+        const t = this.ctx.currentTime + at, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g); g.connect(out || this.ctx.destination);
+        o.start(t); o.stop(t + len + 0.02);
+      } catch (e) {}
+    },
+    buzz(p){ if (this.on) try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} },
+    tap(){ this.tone(320, 0, .05, 'triangle', .08); },
+    ping(){ this.tone(880, .05, .14, 'sine', .1); this.tone(1320, .14, .2, 'sine', .08); },
+    good(){ [523, 659, 784].forEach((f, i) => this.tone(f, .1 + i * .1, .25, 'triangle', .12)); },
+    bad(){ [220, 175, 131].forEach((f, i) => this.tone(f, .1 + i * .15, .3, 'triangle', .16)); },
+    burst(){
+      if (!this.on) return;
+      let out = null;
+      try { if (this.ctx){ out = this.bell = this.ctx.createGain(); out.connect(this.ctx.destination); } } catch (e) {}
+      for (let i = 0; i < 16; i++) this.tone(i % 2 ? 620 : 780, .1 + i * .05 + (i > 7 ? .2 : 0), .07, 'triangle', .09, out);
+      this.buzz([180, 120, 180]);
+    },
+    ring(){
+      this.quiet();
+      let left = 3;
+      this.burst();
+      this.timer = setInterval(() => { if (left-- > 0) this.burst(); else this.quiet(); }, 3000);
+    },
+    quiet(){
+      clearInterval(this.timer); this.timer = 0;
+      if (this.bell){ try { this.bell.disconnect(); } catch (e) {} this.bell = null; }
+    },
+    paint(){ soundBtn.replaceChildren(icon(this.on ? WAVES : MUTED, true), el('span', {class:'sr'}, this.on ? 'Sound: on' : 'Sound: off')); soundBtn.setAttribute('aria-pressed', String(this.on)); }
+  };
+  sfx.paint();
+  soundBtn.addEventListener('click', () => {
+    sfx.on = !sfx.on; store.set('sca.sound', sfx.on ? '1' : '0'); sfx.paint();
+    if (sfx.on){ sfx.unlock(); sfx.tap(); } else sfx.quiet();
+  });
+  document.addEventListener('click', e => {
+    sfx.unlock();
+    if (e.target.closest && e.target.closest('button')) sfx.tap();
+  }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sfx.quiet(); });
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || leave.open || !/^[1-5]$/.test(e.key)) return;
+    const b = main.querySelectorAll('[data-key]')[Number(e.key) - 1];
+    if (b && !b.disabled){ e.preventDefault(); b.click(); }
+  });
+
+  function show(theme, node, nav){
+    stopLive(); sfx.quiet();
+    app.className = theme;
+    homeBtn.hidden = !nav; homeBtn.replaceChildren(icon(BACK, true), nav || '');
+    main.replaceChildren(node);
+    window.scrollTo(0, 0); app.scrollTop = 0;
+    const h = node.querySelector('h1');
+    if (h){ h.tabIndex = -1; h.focus({preventScroll:true}); }
+  }
+
+  /* leaving or restarting: the conversation holds while the question is open */
+  homeBtn.addEventListener('click', () => {
+    if (window.SCA.onHome && window.SCA.onHome()) return;
+    if (homeBtn.textContent === 'Home') return title();
+    if (!leave.showModal){ if (window.confirm('Leave this game? The points from this game won’t be kept.')) title(); return; }
+    const held = live, since = Date.now();
+    if (held) held.paused = true;
+    sfx.quiet(); voice.stop();
+    leave.onclose = () => {
+      if (!held || live !== held) return;
+      held.paused = false; held.t0 += Date.now() - since;
+      const go = held.pending; held.pending = null;
+      if (go) go();
+    };
+    leave.showModal();
+  });
+  $('stay').addEventListener('click', () => leave.close());
+  $('restart').addEventListener('click', () => { leave.close(); if (game && game.onDone) window.SCA.restart(); else if (game && game.replay) startGame(shuffle(game.order), true); else newGame(); });
+  $('quit').addEventListener('click', () => { leave.close(); title(); });
+
+  /* voice: optional, on-device voices only so nothing goes over the network */
+  const voice = {
+    on:false, pick:null,
+    find(){
+      try {
+        const local = speechSynthesis.getVoices().filter(v => v.localService);
+        this.pick = local.find(v => /^en/i.test(v.lang) && v.default) || local.find(v => /^en/i.test(v.lang)) || null;
+      } catch (e) { this.pick = null; }
+      this.paint();
+    },
+    paint(){
+      if (!this.pick) this.on = false;
+      voiceBtn.hidden = !this.pick;
+      voiceBtn.replaceChildren(icon(TALK, true), this.on ? 'Voice: on' : 'Voice: off');
+      voiceBtn.setAttribute('aria-pressed', String(this.on));
+    },
+    stop(){ try { speechSynthesis.cancel(); } catch (e) {} },
+    say(text, opts, done){
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = this.pick; u.lang = this.pick.lang; u.pitch = opts.pitch; u.rate = opts.rate;
+      u.onend = u.onerror = done;
+      this.current = u; // keep a reference, some browsers drop it early
+      speechSynthesis.speak(u);
+    }
+  };
+  if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
+    voice.find();
+    try { speechSynthesis.addEventListener('voiceschanged', () => voice.find()); } catch (e) {}
+  } else voice.paint();
+  voiceBtn.addEventListener('click', () => {
+    voice.on = !voice.on;
+    if (!voice.on){ if (live && live.advance) live.advance(); voice.stop(); }
+    voice.paint();
+  });
+  window.addEventListener('pagehide', () => { voice.stop(); sfx.quiet(); });
+
+  window.addEventListener('resize', () => { if (live && live.cue) live.cue(); });
+  const reveal = (n, block) => { if (n.scrollIntoView) n.scrollIntoView({block}); };
+
+  function stopLive(){
+    voice.stop();
+    if (live){ clearTimeout(live.wait); clearInterval(live.tick); live = null; }
+  }
+
+  /* title */
+  function title(story){
+    const top = best();
+    game = null;
+    progress.textContent = '';
+    if (!story && window.SCA.home) return window.SCA.home();
+    show('wall', el('div', {class:'page title'},
+      $('hero').content.cloneNode(true),
+      el('div', {class:'brand'}, $('art').content.cloneNode(true), el('h1', {class:'display'}, 'Scam Call Arcade')),
+      el('p', {}, 'It could be your bank, your brother, or someone who does this for a living. Can you tell while your heart’s racing?'),
+      top !== null && el('p', {class:'small'}, el('b', {}, 'Your best: ' + top + ' of ' + FULL + ', ' + rankFor(top, FULL).name)),
+      button('big', 'Pick up the phone', newGame),
+      el('p', {class:'small'}, 'Five calls and texts, about 5 minutes. Everyone in it is made up, and you’ll never be asked to type anything.')), story && 'Home');
+  }
+  let opener = null; // so a new game doesn't start with the same call
+  function newGame(){
+    const order = shuffle(SCENARIOS);
+    if (order[0] === opener) order.push(order.shift());
+    opener = order[0];
+    startGame(order, false);
+  }
+  function startGame(order, replay){
+    game = {order, replay, i:0, results:[]};
+    incoming();
+  }
+
+  /* incoming call or notification */
+  function incoming(){
+    const s = game.order[game.i], call = s.kind === 'call';
+    const context = el('p', {class:'context'}, el('b', {}, 'What you know'), s.context);
+    let node;
+    if (call){
+      const toast = el('p', {class:'toast', role:'status'});
+      const no = el('button', {type:'button', class:'round', on:() => {
+        no.disabled = true; yes.focus(); sfx.quiet();
+        toast.textContent = 'In real life, letting it ring is a great move. In here, take a breath and pick up.';
+      }}, el('span', {class:'no'}, icon(PHONE)), 'Decline');
+      const yes = el('button', {type:'button', class:'round', on:() => converse(s)}, el('span', {class:'yes'}, icon(PHONE)), 'Answer');
+      node = el('div', {class:'page incoming'},
+        el('div', {class:'caller'}, avatar(s.from), el('h1', {class:'display'}, s.from), el('p', {}, s.number + ' is calling')),
+        context, el('div', {}, toast, el('div', {class:'pick'}, no, yes)));
+    } else {
+      const [time, half] = s.time.split(' ');
+      node = el('div', {class:'page incoming'},
+        el('div', {class:'lock'}, el('p', {class:'clock'}, time, el('span', {}, half)), el('h1', {}, 'You’ve got a text'),
+          el('button', {type:'button', class:'notif', on:() => converse(s)}, ...banner(s.from, 'now', 'New message. Tap to read.'))),
+        context, button('big', 'Open the text', () => converse(s)));
+    }
+    show(call ? 'dark' : 'wall', node, 'Quit');
+    progress.textContent = game.onDone ? '' : (game.replay ? 'Replay ' : '') + (game.i + 1) + ' of ' + game.order.length;
+    if (call) sfx.ring(); else sfx.ping();
+  }
+
+  /* after a real check: somebody the player already trusts answers, in blue */
+  function confirmed(result, seen, own){
+    const f = result.s.friend, check = own.lines ? own : {...f, lines:[{note:own.found}, ...f.lines]};
+    const log = el('div', {class:'log', role:'log', tabindex:'0', 'aria-label':'Messages'},
+      el('div', {class:'trust'}, icon(TICK, true), el('b', {}, check.via), el('span', {}, 'You started this chat yourself, with someone you already know.')));
+    const ok = guard(600), hint = el('p', {}, 'You picked who to ask.');
+    const on = button('skip', 'Skip ahead', () => { if (ok()) recall(result, seen); });
+    show('thread live trusted', el('div', {style:'display:contents'},
+      el('div', {class:'nav'}, el('div', {class:'who'}, avatar(check.name), el('h1', {}, check.name), el('p', {}, 'New chat, started by you'))),
+      el('div', {class:'logwrap'}, log), el('div', {class:'panel wait'}, hint, on)), 'Quit');
+    result.blue = true;
+    const me = live = {wait:0, tick:0, paused:false, pending:null, t0:0};
+    let i = 0, dots = null;
+    (function next(){
+      if (live !== me) return;
+      if (me.paused){ me.pending = next; return; }
+      if (dots){ dots.remove(); dots = null; }
+      const l = check.lines[i++], more = check.lines[i];
+      log.append(el('div', {class:'line ' + (l.me ? 'you blue' : l.note ? 'note' : 'them')}, l.me || l.note || l));
+      if (l.me) log.append(el('div', {class:'receipt'}, 'Delivered')); else if (!l.note) sfx.ping();
+      if (!more){ hint.textContent = 'Now you know.'; on.textContent = 'Continue'; }
+      else if (calm.matches) next();
+      else { if (!more.me) log.append(dots = typing()); me.wait = setTimeout(next, 1700); }
+      log.scrollTop = log.scrollHeight;
+    })();
+  }
+
+  /* the conversation */
+  function converse(s){
+    const call = s.kind === 'call';
+    const timer = el('span', {class:'timer', role:'timer', 'aria-label':'Call time'}, '0:00');
+    const cells = Array.from({length:10}, () => el('i'));
+    const word = el('span', {class:'word'});
+    const gauge = el('div', {class:'cells', role:'meter', 'aria-label':'Pressure', 'aria-valuemin':'0', 'aria-valuemax':'100', 'aria-valuenow':'0'}, ...cells);
+    const log = el('div', {class:'log', role:'log', tabindex:'0', 'aria-label':call ? 'Captions' : 'Messages'});
+    const wrap = el('div', {class:'logwrap'}, call && el('p', {class:'live-cap'}, icon(TALK, true), 'Live captions'), log);
+    const edge = el('div', {class:'vignette', 'aria-hidden':'true'});
+    const panel = el('div', {class:'panel'});
+    const node = el('div', {style:'display:contents'},
+      el('div', {class:'nav'},
+        el('div', {class:'who'}, avatar(s.from), el('h1', {class:'display'}, s.from), el('p', {}, s.number, call && ' · ', call && timer)),
+        el('div', {class:'meter'}, el('span', {'aria-hidden':'true'}, 'Pressure'), gauge, word)),
+      wrap, panel, edge);
+    show((call ? 'dark' : 'thread') + ' live', node, 'Quit');
+    if (!call) log.append(stamp('Text Message', 'Today ' + s.time));
+    let receipt = null;
+
+    let run = newRun(s);
+    const seen = [];
+    const me = live = {wait:0, tick:0, advance:null, paused:false, pending:null, t0:Date.now()};
+    const clock = () => { const n = Math.floor((Date.now() - me.t0) / 1000); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+    if (call) me.tick = setInterval(() => { if (!me.paused) timer.textContent = clock(); }, 500);
+
+    const fade = () => wrap.classList.toggle('more', log.scrollTop > 4);
+    const toEnd = () => { log.scrollTop = log.scrollHeight; fade(); };
+    log.addEventListener('scroll', fade, {passive:true});
+    const cue = me.cue = () => panel.classList.toggle('below', panel.scrollHeight - panel.scrollTop - panel.clientHeight > 20);
+    panel.addEventListener('scroll', cue, {passive:true});
+    function nudge(){ if (me.advance){ const go = me.advance; voice.stop(); go(); } }
+    log.addEventListener('click', () => {
+      const sel = window.getSelection && window.getSelection();
+      if (!sel || sel.isCollapsed) nudge();
+    });
+    log.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat) nudge(); });
+
+    function pressure(v){
+      cells.forEach((c, i) => { c.className = i < Math.round(v / 10) ? (i > 6 ? 'on hot' : 'on') : ''; });
+      const w = v < 40 ? 'Low' : v < 60 ? 'Building' : v < 80 ? 'High' : 'Intense';
+      word.textContent = w; gauge.setAttribute('aria-valuenow', v); gauge.setAttribute('aria-valuetext', w);
+      edge.style.opacity = String(clamp((v - 25) / 75, 0, 1));
+    }
+    function add(cls, text, label){
+      log.append(el('div', {class:'line ' + cls}, label ? el('small', {}, label) : null, text));
+      if (cls === 'you' && !call){ if (receipt) receipt.remove(); log.append(receipt = el('div', {class:'receipt'}, 'Delivered')); }
+      toEnd();
+    }
+    function addLine(l){
+      seen.push(lineText(l));
+      if (l.note) add('note', l.note); else add('them', lineText(l), l.as);
+    }
+
+    function play(lines, then){
+      let i = 0, dots = null, closed = false; // closed: ignore late timers and speech events
+      const drop = () => { if (dots){ dots.remove(); dots = null; } };
+      function finish(){
+        closed = true; clearTimeout(me.wait); me.advance = null; voice.stop(); drop();
+        while (i < lines.length) addLine(lines[i++]);
+        then();
+      }
+      function next(){
+        if (closed || live !== me) return;
+        clearTimeout(me.wait); me.advance = null; drop();
+        if (i >= lines.length){ closed = true; return then(); }
+        const l = lines[i++], text = lineText(l);
+        addLine(l);
+        if (!call) sfx.ping();
+        const spoken = call && voice.on && !l.note;
+        let moved = false;
+        const go = () => {
+          if (moved || live !== me) return;
+          if (me.paused){ me.pending = go; return; }
+          moved = true; next();
+        };
+        me.advance = go;
+        if (spoken){
+          try { voice.say(text, l.as ? {pitch:.8, rate:1} : s.voice, go); } catch (e) {}
+          me.wait = setTimeout(go, 3000 + text.length * 110); // in case the browser never reports the end
+        } else {
+          if (i < lines.length){ dots = typing(); log.append(dots); toEnd(); }
+          me.wait = setTimeout(go, i < lines.length ? 600 + text.length * 26 : 350);
+        }
+      }
+      if (calm.matches && !(call && voice.on)) return finish();
+      panel.className = 'panel wait';
+      panel.replaceChildren(el('p', {}, call ? 'Tap the captions for the next line' : 'Tap the chat for the next line'),
+        button('skip', 'Skip ahead', () => { log.focus({preventScroll:true}); finish(); }));
+      next();
+    }
+
+    function choices(){
+      const ok = guard(600);
+      if (panel.contains(document.activeElement)) log.focus({preventScroll:true});
+      panel.className = 'panel';
+      panel.replaceChildren(el('h2', {}, 'What do you do?'),
+        ...shuffle(s.turns[run.turn].choices).map((c, i) => pickable(i, c.text, () => { if (ok()) choose(c); })));
+      panel.scrollTop = 0;
+      cue(); toEnd();
+      reveal(panel, 'end');
+    }
+    function choose(c){
+      run = step(s, run, c);
+      if (run.done){
+        const result = {s, run, bonus:0, length:call ? clock() : null};
+        game.results.push(result);
+        return c.check ? confirmed(result, seen, c.check) : recall(result, seen);
+      }
+      for (const n of log.children) n.classList.add('old');
+      const said = c.text.match(/“(.+)”/);
+      if (said) add('you', said[1], call ? 'You' : null); else add('note', 'You: ' + c.text[0].toLowerCase() + c.text.slice(1) + '.');
+      log.focus({preventScroll:true});
+      enter(c.reply || []);
+    }
+    function enter(before){
+      const turn = s.turns[run.turn];
+      pressure(turn.pressure);
+      play([...before, ...turn.lines], choices);
+    }
+    enter([]);
+  }
+
+  /* recall: one question between the conversation and the debrief */
+  function recall(result, seen){
+    if (game.onDone) return game.onDone(result.run.points, result);
+    const s = result.s, r = recallFor(s, seen);
+    if (!r) return debrief(result, seen);
+    const ok = guard(600);
+    let answered = false;
+    const say = el('div', {role:'status'}), options = el('div', {class:'options'});
+    const on = button('big', 'Skip this question', () => { if (ok()) debrief(result, seen); });
+    const items = r.options.map((o, i) => pickable(i, o.text, () => { if (!answered && ok()) answer(i); }));
+    function answer(i){
+      answered = true;
+      const right = r.options[i].right;
+      if (right) result.bonus = BONUS;
+      items.forEach((b, j) => {
+        b.disabled = true;
+        const mine = j === i, key = r.options[j].right;
+        if (key) b.classList.add('right'); else if (mine) b.classList.add('wrong');
+        b.hidden = !key && !mine; // leaves room for the answer and the explanation
+        if (key || mine) b.append(el('small', {}, icon(key ? TICK : CROSS, true), mine ? 'Your pick' : 'This one'));
+      });
+      say.replaceChildren(el('p', {class:'card'},
+        el('b', {}, (right ? 'Right, +' + BONUS + ' points. ' : 'Not that one. ') + (r.flag.label || TACTICS[r.flag.tactic].name) + ': '), r.flag.why));
+      on.textContent = 'See how you did';
+      on.focus({preventScroll:true});
+      reveal(say, 'nearest'); reveal(options, 'nearest');
+      if (right) sfx.good(); else sfx.tone(196, .1, .2, 'triangle', .1);
+    }
+    options.append(...items);
+    show('light', el('div', {class:'page footed'},
+      el('div', {}, el('h1', {class:'display ask'}, s.legit ? 'Spot the good sign' : 'Spot the red flag'),
+        el('p', {class:'lead'}, (s.legit ? 'That one was real. Which of these lines was the most reassuring?' : 'That one was a scam. Which line should have made your stomach drop?') + ' ' + BONUS + ' bonus points.')),
+      options, say, foot(on)), 'Quit');
+  }
+
+  /* debrief */
+  function debrief(result, seen){
+    const {s, run, bonus, length} = result;
+    const end = s.ends[run.end], last = game.i === game.order.length - 1;
+    const scammed = !s.legit && end.points === 0, total = run.points + bonus;
+    const item = f => el('li', {}, el('blockquote', {}, '“' + f.quote + '”'),
+      el('p', {}, el('b', {}, (f.label || TACTICS[f.tactic].name) + '. '), f.why));
+    const wasHeard = f => seen.some(t => t.includes(f.quote));
+    const heard = s.flags.filter(wasHeard), missed = s.flags.filter(f => !wasHeard(f));
+    const list = fs => el('ul', {class:'rows flags'}, ...fs.map(item));
+    const chose = result.blue ? ' Your check worked because you picked who to ask.' : '';
+    const ok = guard(500), points = el('b', {'aria-hidden':'true'});
+    show('light', el('div', {class:'page footed' + (s.legit ? ' real-one' : '') + (scammed ? ' scammed' : '')},
+      el('div', {class:'verdict ' + (s.legit ? 'real' : 'scam')},
+        el('div', {class:'seal', 'aria-hidden':'true'}, icon(s.legit ? TICK : CROSS, true)),
+        el('h1', {class:'display'}, s.legit ? 'It was real' : 'It was a scam'), el('p', {}, s.title + (length ? ', ' + length : ''))),
+      el('section', {class:'card'}, el('h2', {}, end.title), el('p', {}, end.text),
+        el('div', {class:'tally'}, el('p', {}, 'Choices ' + run.points + ' of ' + MAX_POINTS + '. Bonus ' + bonus + ' of ' + BONUS + '.' +
+          (run.cost && run.points ? ' Earlier choices cost you ' + run.cost + '.' : '')),
+          el('p', {class:'pts'}, points, el('span', {class:'sr'}, total + ' points '), ' of ' + ROUND_MAX))),
+      run.traps.length ? el('section', {class:'card trap'}, el('h2', {}, 'That wasn’t really checking'),
+        ...run.traps.map(c => el('p', {}, el('b', {}, 'You picked: ' + c.text), el('br'), c.why))) : null,
+      el('section', {}, el('h2', {}, 'If it happens for real'), el('ol', {class:'rows steps'}, ...s.real.map(r => el('li', {}, el('span', {}, r))))),
+      s.kind === 'text' ? el('section', {class:'card'}, el('h2', {}, 'Green or blue?'),
+        el('div', {class:'duo'}, el('div', {}, el('b', {}, 'Green'), 'A phone number.'), el('div', {class:'blue'}, el('b', {}, 'Blue'), 'Someone’s encrypted account.')),
+        el('p', {}, 'Neither proves who’s typing.' + chose))
+        : result.blue ? el('section', {class:'card'}, el('h2', {}, 'Blue isn’t proof'), el('p', {}, 'Color never proves who someone is.' + chose)) : null,
+      el('section', {}, el('h2', {}, s.legit ? 'Signs it was genuine' : 'The red flags'),
+        list(heard),
+        missed.length ? el('details', {}, el('summary', {}, 'What you’d have heard next (' + missed.length + ')'), list(missed)) : null),
+      foot(button('big', last ? 'See your score' : 'Next one', () => { if (!ok()) return; if (last) return finale(); game.i++; incoming(); }))), 'Quit');
+    countUp(points, total);
+    if (scammed){ sfx.bad(); sfx.buzz(220); } else if (end.points > 50) sfx.good();
+  }
+
+  /* sharing: text only */
+  async function share(text, note, out){
+    if (navigator.share){
+      try { await navigator.share({text}); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(text); note.textContent = 'Copied. Paste it wherever you like.'; return; } catch (e) {}
+    note.textContent = 'Select this text and copy it:';
+    out.hidden = false; out.textContent = text;
+    try { window.getSelection().selectAllChildren(out); } catch (e) {}
+  }
+
+  /* final score */
+  function finale(){
+    const {results, replay} = game;
+    const max = results.length * ROUND_MAX;
+    const score = results.reduce((n, r) => n + r.run.points + r.bonus, 0);
+    const rank = rankFor(score, max), before = best();
+    if (!replay && (before === null || score > before)) store.set('sca.best', String(score));
+    const top = best();
+    const again = results.filter(r => r.run.points < MAX_POINTS).map(r => r.s);
+    const count = new Map();
+    results.forEach(r => r.run.tactics.forEach(t => count.set(t, (count.get(t) || 0) + 1)));
+    const hits = [...count].sort((a, b) => b[1] - a[1]);
+    const points = el('span', {'aria-hidden':'true'}), note = el('p', {role:'status'}), out = el('p', {class:'copy', tabindex:'0', hidden:''});
+    const bestLine = replay ? 'Replays are for practice, so they don’t change your best score.'
+      : before !== null && score > before ? 'New best! Your old one was ' + before + '.'
+      : 'Your best: ' + top + ' of ' + FULL + ', ' + rankFor(top, FULL).name + '.';
+    progress.textContent = replay ? 'Replay over' : 'Game over';
+    show('light', el('div', {class:'page footed'},
+      el('div', {class:'rank'}, el('div', {class:'ring', style:'--p:' + Math.round(score / max * 100)}, el('p', {class:'score'}, points, el('span', {class:'sr'}, String(score)), ' of ' + max + ' points')),
+        el('h1', {class:'display'}, rank.name), el('p', {}, rank.text), el('p', {class:'sum'}, bestLine)),
+      el('div', {class:'extras'},
+        again.length ? button('plain', 'Replay the ones I missed (' + again.length + ')', () => startGame(shuffle(again), true)) : null,
+        replay ? null : button('plain', 'Share my score', () => share(shareText(score, max), note, out)), note, out),
+      el('ul', {class:'rows listing', 'aria-label':'Points for each round, out of ' + ROUND_MAX}, ...results.map(r =>
+        el('li', {}, el('span', {}, r.s.title), el('span', {}, String(r.run.points + r.bonus))))),
+      el('section', {}, el('h2', {}, hits.length ? 'What got to you' : 'Nothing got to you'),
+        hits.length ? el('ul', {class:'rows tactics'}, ...hits.map(([t, n]) =>
+          el('li', {}, el('b', {}, TACTICS[t].name + (n > 1 ? ' (' + n + ' times)' : '')), el('p', {}, TACTICS[t].tip))))
+          : el('p', {}, 'You didn’t fall for a single trick this time.')),
+      el('section', {class:'card'}, el('p', {class:'habit'}, 'Stop. Hang up. Check it yourself.'),
+        el('p', {style:'margin-top:8px'}, 'Use a number, app or site you found on your own, never one they gave you. If a scam has already got you or someone you know, tell somebody today. These people do this for a living.')),
+      foot(button('big', 'Play again', newGame))), 'Home');
+    countUp(points, score);
+    sfx.good();
+  }
+
+  /* used by the arcade script below */
+  function playStory(s, onDone){ game = {order:[s], replay:false, i:0, results:[], onDone}; incoming(); }
+  window.SCA = {el, icon, show, title, sfx, store, shuffle, countUp, playStory, share, guard, calm, homeBtn, progress};
+  title();
+}
+
+if (typeof document !== 'undefined') startApp();
+if (typeof module !== 'undefined') module.exports = {SCENARIOS, TACTICS, RANKS, MAX_POINTS, BONUS, ROUND_MAX, newRun, step, rankFor, lineText, shuffle, recallFor, shareText};
+</script>
+<script>
+/* Short calls for the arcade. Edit here, then run: python3 build.py
+   turn: [pressure, lines, choices]   choice: [kind, text, next turn or ending, reply?]
+   A 'verify' choice opens a blue chat with `ask`. `ends` is id: [points, title, text]. */
+const CALLS = (() => {
+  const chat = ask => ask.slice(2).map((l, i) => i % 2 ? l : {me:l});
+  const call = (id, legit, from, number, context, pitch, ask, turns, ends) => ({
+    id, kind:'call', title:from, legit, from, number, context, voice:{pitch, rate:1.05}, start:'t1', flags:[], plain:[], real:[],
+    friend:{name:ask[0], via:ask[1], lines:chat(ask)},
+    turns:Object.fromEntries(turns.map(([pressure, lines, choices], i) => ['t' + (i + 1), {pressure, lines, choices:choices.map(([kind, text, to, reply]) =>
+      Object.assign({kind, text}, /^t\d$/.test(to) ? {next:to} : {end:to}, reply ? {reply:[reply]} : {}, kind === 'verify' ? {check:{name:ask[0], via:ask[1], lines:chat(ask)}} : {}))}])),
+    ends:Object.fromEntries(Object.entries(ends).map(([k, [points, title, text]]) => [k, {points, title, text}]))
+  });
+  return [
+  call('gravy', true, 'Your grandson', '555-0141', 'It’s Thanksgiving week. He’s on the number you’ve always had.', 1.2,
+    ['Your daughter', 'Saved contact', 'Is Leo really cooking?', 'Yes. Pray for us.'],
+    [[20, ['Grandma! It’s Leo. I’m making your gravy.', 'It looks like wallpaper paste. Help.'],
+       [['ask', '“Did you whisk the flour in slowly?”', 't2', 'Slowly? I dumped it. All of it.'], ['exit', 'Hang up. Could be a copied voice', 'rude'], ['verify', 'Text your daughter first', 'checked'], ['comply', '“Add warm broth and keep stirring.”', 't2', 'Okay. Oh! It’s moving again.']]],
+     [25, ['Also, can you come early Thursday? Mom is scaring me.'],
+       [['comply', '“I’ll be there at nine with an apron.”', 'hero'], ['ask', '“Is there pie?”', 'hero', 'There will be if you bring it.'], ['exit', '“Good luck!” and hang up', 'rude'], ['verify', 'Ask your daughter what’s going on', 'checked']]]],
+    {hero:[100, 'Gravy saved', 'No money, no codes, no secrets. Just a grandson in over his head.'], checked:[70, 'Careful, and it was Leo', 'Checking never hurts, though nobody asked you for anything.'], rude:[20, 'The gravy was lost', 'It really was Leo. He’s ordering pizza now.']}),
+  call('pharmacy', true, 'Maple Street Pharmacy', '555-0152', 'You asked for a refill on Monday.', 1.05,
+    ['Your son', 'Saved contact', 'Was that really the pharmacy?', 'You asked for a refill Monday, Mom. Yes.'],
+    [[20, ['Hi, it’s Maple Street Pharmacy. Your refill is ready.', 'Will you pick it up today?'],
+       [['comply', '“I’ll be in after lunch.”', 'ok'], ['ask', '“What do I owe?”', 'ok', 'Your usual copay, paid at the counter.'], ['exit', 'Hang up. You trust no one', 'none'], ['verify', 'Ask your son if this sounds right', 'checked']]]],
+    {ok:[100, 'All set', 'You expected it, and it asked for nothing private.'], checked:[80, 'Confirmed', 'A fine answer. Calling the pharmacy’s own number works too.'], none:[20, 'Pills still waiting', 'It was real. A call back to the pharmacy would have settled it.']}),
+  call('cat', true, 'Frank next door', '555-0164', 'Your cat, Duchess, slipped out this morning.', .85,
+    ['Jean', 'Friend on your street', 'Is Frank home today?', 'Yes, I can see him. He’s holding a cat.'],
+    [[25, ['It’s Frank. I have your cat.', 'She is in my recliner and she will not negotiate.'],
+       [['comply', '“Bribe her. I’m coming over.”', 'home'], ['ask', '“Is she all right?”', 'home', 'She’s fine. My chair is not.'], ['exit', 'Hang up. Sounds like a ransom', 'sofa'], ['verify', 'Ask Jean to peek over', 'checked']]]],
+    {home:[100, 'Duchess recovered', 'A neighbor, a cat, and nothing to pay.'], checked:[90, 'Jean confirms: cat', 'Verified by eyewitness.'], sofa:[30, 'Duchess moved in', 'It was only Frank. She has his recliner now.']}),
+  call('bingo', true, 'Unknown caller', '555-0112', 'You’re doing the crossword. Your name is not Harold.', .9,
+    ['Your daughter', 'Saved contact', 'A woman wants Harold', 'Are you Harold? No. Finish your crossword.'],
+    [[15, ['HAROLD. Bingo started ten minutes ago.', 'I am guarding your lucky chair with my purse!'],
+       [['ask', '“I think you have the wrong number.”', 'kind', 'Oh my stars. So sorry, dear. HAROLD!'], ['comply', '“Save my seat!”', 't2', 'Always! Wait. You don’t sound like Harold.'], ['exit', 'Hang up and return to 7 Across', 'fine'], ['verify', 'Tell your daughter you may be Harold', 'checked']]],
+     [20, ['Is this not Harold?'],
+       [['ask', '“No. Good luck tonight.”', 'kind', 'Thank you, sweetie. I’ll need it.'], ['comply', '“Harold would want you to win.”', 'fine', 'That’s beautiful. Who is this?'], ['exit', 'Hang up quietly', 'fine'], ['verify', 'Consult your daughter', 'checked']]]],
+    {kind:[100, 'Not Harold, still a hero', 'A plain wrong number. She asked for nothing but Harold.'], fine:[80, 'Harold is still missing', 'Harmless. Somewhere a chair waits.'], checked:[80, 'You are not Harold', 'Your daughter has confirmed it.']}),
+  call('bake', true, 'Linda (church)', '555-0175', 'The bake sale is Saturday. You may have said “maybe.”', 1.15,
+    ['Jean', 'Saved contact', 'Are we really short on pies?', 'Desperately. Linda is crying into the crust.'],
+    [[35, ['It’s Linda. We are forty pies short.', 'I wrote you down for three.'],
+       [['comply', '“Three it is. Cherry.”', 'hero'], ['ask', '“Would one be all right?”', 'honest', 'One is wonderful. Bless you.'], ['exit', 'Hang up and hide the flour', 'hide'], ['verify', 'Ask Jean how bad it is', 'checked']]]],
+    {hero:[100, 'Pie champion', 'A real friend with a real pie problem.'], honest:[90, 'An honest one pie', 'Saying what you can do is a fine answer.'], checked:[80, 'It is that bad', 'Jean confirms the pie emergency.'], hide:[30, 'Linda knows where you live', 'It wasn’t a scam, only baking.']}),
+  call('clinic', true, 'Lakeside Clinic', '555-0116', 'Your checkup is Tuesday.', 1.1,
+    ['Your son', 'Saved contact', 'Do I have a checkup Tuesday?', 'Yes, 10:15. I’m driving you.'],
+    [[20, ['Hello, this is Lakeside Clinic confirming Tuesday at 10:15.', 'Please bring your medicine list.'],
+       [['comply', '“I’ll be there.”', 'ok'], ['ask', '“Could we do 11 instead?”', 'ok', 'Eleven works. You’re all set.'], ['exit', 'Hang up. No sales calls', 'miss'], ['verify', 'Check with your son', 'checked']]]],
+    {ok:[100, 'Confirmed', 'It matched your plans and asked for no numbers.'], checked:[80, 'Your son agrees', 'Right answer, and you have a ride.'], miss:[20, 'Appointment dropped', 'It was your clinic.']}),
+  call('medicare', false, 'Medicare Card Desk', '555-0138', 'You never asked for a new card.', 1,
+    ['Your daughter', 'Saved contact', 'Do I need a new Medicare card?', 'No! Don’t give them your number.'],
+    [[50, ['Good news! Medicare is issuing new plastic cards this week.', 'I just need to confirm your current number.'],
+       [['ask', '“Why didn’t I get a letter?”', 't2', 'It’s a very new program. Very exclusive.'], ['comply', '“Let me find my card.”', 't2', 'Take your time, dear. Read me every digit.'], ['exit', 'Hang up', 'gone'], ['verify', 'Call your daughter', 'checked']]],
+     [75, ['Without it, your coverage stops Friday.', 'The number on the front, please.'],
+       [['comply', 'Read it out so you stay covered', 'taken'], ['ask', '“I’ll call Medicare myself.”', 'gone', 'No need to... *click*'], ['exit', 'Hang up on them', 'gone'], ['verify', 'Ask your daughter', 'checked']]]],
+    {gone:[100, 'Card stays in your wallet', 'Medicare doesn’t call out of the blue for your number.'], checked:[100, 'Daughter to the rescue', 'Good news, fee or no fee, then a threat: hang up.'], taken:[0, 'They have your number', 'Call 1-800-MEDICARE and tell someone you trust today.']}),
+  call('ssa', false, 'Federal Officer', '555-0183', 'You’re watering the plants.', .75,
+    ['Your son', 'Saved contact', 'Man says my Social Security is suspended', 'Hang up. That isn’t a real thing.'],
+    [[65, ['This is Officer Grant. Your Social Security number is suspended.', 'It was used in a serious crime.'],
+       [['ask', '“What crime?”', 't2', 'Many crimes. Very bad ones. Do not hang up.'], ['comply', '“Oh my goodness. What do I do?”', 't2', 'Stay calm and tell no one.'], ['exit', 'Hang up', 'gone'], ['verify', 'Text your son', 'checked']]],
+     [90, ['Move your savings to a government safe account today.', 'Or officers will be at your door.'],
+       [['comply', 'Move it before they arrive', 'lost'], ['ask', '“Send them. I’ll put coffee on.”', 'gone', 'Ma’am... sir... *click*'], ['exit', 'Hang up and breathe', 'gone'], ['verify', 'Call your son now', 'checked']]]],
+    {gone:[100, 'Nobody is coming', 'No agency moves your money to keep it safe.'], checked:[100, 'Your son shuts it down', 'Threats and secrecy are the giveaway.'], lost:[0, 'The safe account was theirs', 'Call your bank at once, then report it. Speed matters.']}),
+  call('popup', false, 'PC Help Desk', '555-0127', 'Your computer is working fine.', .85,
+    ['Your grandson', 'He fixes your computer', 'Someone says my computer has 400 viruses', 'hang up grandma. they cant see that'],
+    [[55, ['Your computer is sending us errors.', 'We see four hundred viruses. Your photos are in danger.'],
+       [['ask', '“Which computer?”', 't2', 'The main one. Please switch it on.'], ['exit', 'Hang up right away', 'gone'], ['verify', 'Text your grandson', 'checked'], ['comply', '“Four HUNDRED? Help me!”', 't2', 'Stay calm. Download our helper.']]],
+     [80, ['Install the helper so I can take control.', 'Do not turn it off or you lose everything.'],
+       [['comply', 'Install it to save the photos', 'owned'], ['ask', '“Name one virus.”', 'gone', 'The... big one. *click*'], ['exit', 'Turn it off and hang up', 'gone'], ['verify', 'Send your grandson a picture', 'checked']]]],
+    {gone:[100, 'Virus-free', 'Nobody can see viruses by phoning you.'], checked:[100, 'Real tech support: family', 'You asked someone you picked.'], owned:[0, 'They’re in your computer', 'Disconnect the internet, then get help and call your bank.']}),
+  call('prize', false, 'Prize Office', '555-0149', 'You haven’t entered a sweepstakes in years.', 1.3,
+    ['Jean', 'Saved contact', 'I won a car!! I just pay the tax first?', 'Real prizes don’t charge you. Hang up.'],
+    [[45, ['Congratulations! You’ve won two million dollars and a car!', 'What color would you like?'],
+       [['ask', '“What contest was this?”', 't2', 'The big one! You’re so lucky.'], ['comply', '“Red, please!”', 't2', 'Gorgeous. Now just a tiny processing fee.'], ['exit', 'Hang up. Too good', 'gone'], ['verify', 'Call Jean', 'checked']]],
+     [65, ['Send $350 in gift cards today and the car is yours.', 'Keep it secret until the cameras come.'],
+       [['comply', 'Buy the cards. It’s a red car!', 'paid'], ['ask', '“Take it out of my winnings.”', 'gone', 'We can’t do... *click*'], ['exit', 'Say no thank you and hang up', 'gone'], ['verify', 'Ask Jean', 'checked']]]],
+    {gone:[100, 'Kept your $350', 'A prize that costs money isn’t a prize.'], checked:[100, 'Jean saves the day', 'Fee, gift cards and secrecy.'], paid:[0, 'No car came', 'Call the gift card company right away. Sometimes money can be frozen.']}),
+  call('power', false, 'Power Company', '555-0133', 'Your power bill is paid automatically.', .95,
+    ['Your daughter', 'Saved contact', 'Is our power bill overdue?', 'It’s on autopay. Check the bill.'],
+    [[70, ['Your power will be shut off in thirty minutes.', 'You have an unpaid balance of $289.'],
+       [['ask', '“I’m on autopay.”', 't2', 'The autopay failed. Clock is ticking.'], ['comply', '“Please don’t! How do I pay?”', 't2', 'Go buy a prepaid card. Stay on the line.'], ['exit', 'Hang up and find your bill', 'gone'], ['verify', 'Call your daughter', 'checked']]],
+     [90, ['Twenty minutes. Read me the card numbers.'],
+       [['comply', 'Read them before the lights go out', 'paid'], ['ask', '“I’ll call the number on my bill.”', 'gone', 'That will be too late... *click*'], ['exit', 'Hang up', 'gone'], ['verify', 'Check with your daughter', 'checked']]]],
+    {gone:[100, 'Lights still on', 'The number on your bill is the one to trust.'], checked:[100, 'Autopay was fine', 'A deadline in minutes is there to rush you.'], paid:[0, 'The card is empty', 'Call the card company now and report it.']}),
+  call('warranty', false, 'Unknown caller', '555-0191', 'You sold your car last spring.', .8,
+    ['Your son', 'Saved contact', 'Do I need a car warranty?', 'You don’t have a car.'],
+    [[40, ['We’ve been trying to reach you about your car’s extended warranty.', 'This is your final notice.'],
+       [['comply', 'Press 1 to hear them out', 't2', 'Wonderful. Your date of birth?'], ['ask', '“Which car?”', 't2', 'Your... main car. Date of birth?'], ['exit', 'Hang up and block it', 'gone'], ['verify', 'Ask your son about your “car”', 'checked']]],
+     [60, ['I just need your birthday and a card to hold the coverage.'],
+       [['comply', 'Give a fake one to tease them', 'listed'], ['ask', '“Does my walker need one?”', 'listed', 'Everything needs coverage.'], ['exit', 'Hang up', 'gone'], ['verify', 'Text your son', 'checked']]]],
+    {gone:[100, 'Coverage declined', 'A “final notice” for a car you don’t have. Easy.'], checked:[90, 'Your son is unimpressed', 'Case closed.'], listed:[30, 'Now they know you answer', 'Playing along marks your number as live.']})
+  ];
+})();
+if (typeof module !== 'undefined') module.exports = CALLS;
+</script>
+<script>
+/* Arcade mode. Edit here, then run: python3 build.py */
+(() => {
+'use strict';
+/* Each row: level, theme, channel, from, what you know (or 0), text, tactic (0 = the message is real), tell (copied exactly from text), why */
+const CARDS = [
+  [1,'delivery','text','(202) 555-0143',0,'Parcel held. Pay the $1.99 redelivery fee: parcel-fix.example','small','$1.99 redelivery fee','The $1.99 is bait. They want your card number.'],
+  [1,'gov','call','Officer Brandt',0,'You missed jury duty and there’s a warrant. Pay in gift cards today and I can make it go away.','authority','gift cards','No court takes gift cards. Ever.'],
+  [1,'money','text','Prize Office','You haven’t entered any contests.','You won $25,000! Just cover a $199 release fee.','toogood','You won $25,000','Real prizes never charge you to collect them.'],
+  [1,'family','text','(303) 555-0172',0,'Hi Grandma, I dropped my phone in the lake. This is my new number. Can you send $480? I’ll explain later','panic','This is my new number','New number plus money. Ring the old number first.'],
+  [1,'account','email','security@acc0unt-help.example',0,'We locked your email. Confirm your password within 24 hours or all your family photos will be deleted.','urgency','Confirm your password','The countdown is there so you don’t stop and think.'],
+  [1,'account','text','(415) 555-0126','A sign-in code just landed on your phone.','Hello dear, I typed your number in by mistake. Can you send me the 6-digit code you just got?','code','send me the 6-digit code','That code opens your account, not theirs.'],
+  [1,'bank','text','(617) 555-0109',0,'$912.40 spent. Not you? Call our fraud team on 555-0118 now.','loop','Call our fraud team on 555-0118','Their number leads back to them. Use the one on your card.'],
+  [1,'friend','text','Captain Rick','You’ve never met him in person.','I can’t video chat from the oil rig, darling. Please keep this between us, but I need $200 to get home.','secrecy','keep this between us','Love that must stay secret and needs money is a script.'],
+  [1,'family','text','Your daughter','Same chat you’ve used for years.','Call me when you can, Mom. Not an emergency at all, I just need your pot roast recipe before I ruin dinner',0,'Not an emergency','Her usual chat, no rush, no money. Just pot roast.'],
+  [1,'account','text','Mailbox','You just tapped Sign in on your email.','Your sign-in code is 204 611. Don’t share it with anyone, including us. Ignore this if you didn’t ask.',0,'Don’t share it with anyone','You asked for it, and it tells you to keep it to yourself.'],
+  [1,'delivery','text','Bloom Seed Co','You ordered tulip bulbs.','Good news, your tulip bulbs arrive today between two and four. Nothing to pay, and you don’t need to be home.',0,'Nothing to pay','You ordered it, and it asks you for nothing.'],
+  [1,'family','text','Grandson Leo',0,'GRANDMA how do you make the gravy. Everyone is watching me. This is an emergency',0,'how do you make the gravy','A gravy emergency. No money, no links.'],
+  [1,'friend','text','Bev (bridge club)',0,'Harold is cheating at cards again. I have PROOF. Call me now!!',0,'cheating at cards','Urgent gossip from a saved friend. Enjoy it.'],
+  [1,'friend','call','Frank next door',0,'Your tomatoes are taking over my fence! Come get them now or I’m making salsa.',0,'taking over my fence','You can check this one by looking out the window.'],
+  [1,'family','text','Your son',0,'Mom. You replied-all to the whole neighborhood again. With a photo of your foot.',0,'replied-all','Mortifying, but harmless. Delete the foot.'],
+  [1,'health','call','Maple Street Pharmacy','You dropped off a refill on Monday.','Hello, your prescription is ready for pickup at the back counter. We’re open until seven, so no need to hurry.',0,'ready for pickup','Expected, and it asks for nothing but a visit.'],
+  [1,'health','text','Dr. Patel’s office','You booked a checkup last month.','Reminder: checkup Tuesday at 10:15. Reply C to confirm. Please bring your medicine list.',0,'Reply C to confirm','It matches your booking and wants nothing private.'],
+  [1,'shop','text','Library','You’ve had that mystery since June.','Friendly note: your mystery is overdue. Drop it at the front desk. The fine is $2, pay when you come in.',0,'pay when you come in','Real debt, real desk, no link.'],
+
+  [2,'bank','call','Your bank',0,'I’m with the fraud team. To keep your savings safe, move them to a new account while I stay with you.','authority','move them to a new account','Banks never ask that. The name on your screen can be faked.'],
+  [2,'family','call','Unknown',0,'Grandma, it’s me. I crashed the car and I’m at the police station. I need bail. Please don’t tell Dad.','secrecy','Please don’t tell Dad','Ring his dad, or ring your grandson’s own number.'],
+  [2,'delivery','text','(646) 555-0131','You aren’t waiting for a package.','Reply Y, then open the link: track-my-box.example','loop','Reply Y, then open the link','Their link, their rules. Look in the store’s own app.'],
+  [2,'shop','text','Buyer','You’re selling an old sewing machine.','I’ll take it! Oh no, I’ve paid you $150 too much for the courier. Could you send the difference back?','toogood','send the difference back','Their payment is fake and will vanish. Yours won’t return.'],
+  [2,'account','call','Your phone company',0,'We’re upgrading your plan for free. I’ve sent a code to prove it’s you. Could you read it out for me?','code','read it out for me','Read that code out and they can take over your number.'],
+  [2,'friend','text','(718) 555-0155',0,'Dorothy, are we still on for lunch Friday? Oh, sorry, wrong number! You seem kind, though. I’m Richard.','friend','You seem kind, though','The wrong number is the opening move. Money talk comes later.'],
+  [2,'gov','call','Benefits Office',0,'Your Social Security number has been suspended for crimes. Press 1 now or officers will visit.','panic','Press 1 now','Numbers don’t get suspended. Hang up.'],
+  [2,'health','call','Medicare Card Desk','You never asked for a new card.','Medicare is sending new plastic cards. I just need your current number to activate yours.','authority','your current number','Medicare doesn’t ring out of the blue for your number.'],
+  [2,'gov','text','Toll Desk','You haven’t driven in weeks.','You have an unpaid toll of $6.35: toll-desk.example','small','unpaid toll of $6.35','Small enough to pay without thinking. That’s the trick.'],
+  [2,'money','call','Power Company',0,'Your electricity will be cut off in 30 minutes unless you pay now with a prepaid card.','urgency','in 30 minutes','Hang up and call the number on your bill.'],
+  [2,'account','email','nobody@dark-mail.example',0,'I recorded you. Pay $900 or your family sees it all.','panic','or your family sees it all','It’s a mass email and there’s no video. Tell someone.'],
+  [2,'account','text','PC Alert','A loud warning froze your tablet.','VIRUS DETECTED! Do not close this page. Call Support at 555-0164 to save your files.','loop','Call Support at 555-0164','Real warnings don’t give you a phone number to ring.'],
+  [2,'money','text','Heartland Relief','A storm was on the news.','Please, families have nothing tonight. Send gift cards now, and God bless you.','panic','Send gift cards now','Give through a charity you look up yourself.'],
+  [2,'bank','text','Your bank','You’re buying a recliner. The card just declined.','Did you try to spend $640.00 at Comfy Chairs? Reply YES or NO. We’ll never ask for your PIN.',0,'Reply YES or NO','It fits the moment and only needs a yes or no.'],
+  [2,'gov','text','City Water',0,'URGENT: water goes off on Elm Street in one hour. Fill a kettle now. Updates are on the city website.',0,'Updates are on the city website','Real urgency gives you a place to look it up yourself.'],
+  [2,'family','text','Your daughter',0,'At urgent care with Sam. Just a sprain, don’t panic. Can you feed Biscuit tonight?',0,'feed Biscuit','Her own chat, and she knows the dog. Just dog food.'],
+  [2,'delivery','call','(312) 555-0188','Your new recliner is due this morning.','Hi, I’m out front with your new recliner but the gate is latched. Can you come and let me in when you’re ready?',0,'out front with your new','Unknown number, but you can see the truck from the window.'],
+  [2,'friend','text','Marge',0,'Lost all my money at bingo. $12. I’m devastated. Lunch is on you',0,'Lost all my money at bingo','A tragedy, not a scam. Buy her a sandwich.'],
+  [2,'work','text','Garden Club',0,'The zucchini has gotten out of hand. Each member MUST take six. No excuses. Meeting Thursday.',0,'Each member MUST take six','Bossy, but all it wants is your fridge space.'],
+  [2,'family','call','Your sister',0,'It’s your turn to host Thanksgiving. Don’t argue. I have it written down from 1998.',0,'your turn to host','Her number, her grudge, no money. Sorry.'],
+  [2,'health','call','Lakeside Clinic','You had blood work last week.','Your results are in and there’s no rush at all. Please call the front desk whenever you get a chance this week.',0,'no rush','Expected, calm, and you ring a desk you know.'],
+  [2,'shop','email','receipts@garden-barn.example','You bought a hose yesterday.','Receipt: $24.50 for one garden hose. Returns accepted in store within 30 days.',0,'Returns accepted in store','Matches what you bought and asks for nothing.'],
+  [2,'account','text','Photo Album','Your grandson just set up your new tablet.','New sign-in on a tablet near you. If this was you, there’s nothing to do.',0,'there’s nothing to do','Fits what just happened, with no link to tap.'],
+  [2,'money','text','Your son',0,'I owe you $20 for the pizza. It’s in the cookie jar. Don’t spend it all at once',0,'in the cookie jar','Money coming to you, in a jar you can check.'],
+
+  [3,'money','text','Victoria','You met online a month ago. Never in person.','No rush at all, sweetheart, but I turned $500 into $4,000. Want me to show you how?','friend','Want me to show you how','Gentle and patient is still a pitch.'],
+  [3,'money','call','Gold Secure',0,'Your account is compromised. Turn your savings into gold and our courier will collect it for safety.','authority','our courier will collect it','No agency ever collects cash or gold at your door.'],
+  [3,'bank','call','Bank Security',0,'Don’t tell the teller why you’re withdrawing. We think someone at your branch is involved.','secrecy','Don’t tell the teller','The teller is the one who’d stop it.'],
+  [3,'family','call','Your grandson’s voice','He’s on a flight until eight.','Grandpa, quick, I need the bank password. They’re closing the account tonight.','panic','I need the bank password','Voices can be copied. Call him when he lands.'],
+  [3,'account','text','(470) 555-0103','You’re selling a lawn chair online.','Is it still available? I’m sending a code to check you’re a real person. Read it back to me.','code','Read it back to me','That code makes an account in your name.'],
+  [3,'account','email','refunds@pc-care.example',0,'Your $399 computer plan renewed. To cancel, call us and let our agent connect to your screen.','loop','call us and let our agent connect','There’s no plan. The call hands them your computer.'],
+  [3,'gov','email','claims@tax-desk.example',0,'Good news: a $612 refund is waiting. Enter your bank details to receive it.','toogood','Enter your bank details','Tax offices don’t email links to hand out refunds.'],
+  [3,'gov','text','Parking Office',0,'A photo of your car is attached to your ticket. View and settle it at cityparking-pay.example','loop','View and settle it at','Look up the city’s own site. Never theirs.'],
+  [3,'health','call','Senior Health Line',0,'You qualify for a free back brace. No cost at all. I just need your Medicare number.','small','your Medicare number','“Free” gear is a way to bill Medicare in your name.'],
+  [3,'friend','text','Jean',0,'it’s Jean. I’m stuck overseas and lost my wallet. could you wire $300? please don’t call, phone’s broken','secrecy','please don’t call','Her account may be taken. Call her anyway.'],
+  [3,'money','email','desk@estate-law.example',0,'A cousin left you $1.2 million. A small filing fee frees it.','small','A small filing fee','The fee is the whole scam. There’s no cousin.'],
+  [3,'shop','text','Pet Finder','Your cat is missing. You posted flyers.','I found your cat! Text me the code I just sent so I know you’re the real owner.','code','Text me the code','Ask for a photo. Never hand over a code.'],
+  [3,'bank','text','(737) 555-0191',0,'Card 4471 is frozen. Restore access before 5 PM by confirming your details: bank-unlock.example','urgency','before 5 PM','Ring the number on your card instead.'],
+  [3,'friend','text','Robert','Three weeks of lovely chats. You’ve never met.','My daughter needs surgery and my card is stuck abroad. I hate to ask you, but could you help?','friend','I hate to ask you','Weeks of charm, then a crisis. Don’t send it.'],
+  [3,'family','text','Your grandson',0,'Grandma I’m at your door with soup. Your doorbell is broken. Please let me in, it’s hot',0,'at your door with soup','Open the door and there he is, or isn’t.'],
+  [3,'gov','text','County Elections',0,'Reminder: polls close at 8 PM. Check your polling place on the county website.',0,'on the county website','No link, no money. You look it up yourself.'],
+  [3,'bank','email','statements@yourbank.example','You get this email every month.','Your monthly statement is ready. Sign in the way you normally do to view it.',0,'the way you normally do','Routine, and it sends you nowhere new.'],
+  [3,'health','text','Maple Street Pharmacy','You use their text reminders.','Your refill is delayed a day. Questions? Call the number on your pill bottle.',0,'number on your pill bottle','It points you to a number you already have.'],
+  [3,'work','text','Church Volunteers',0,'URGENT: we are 40 pies short for Saturday! Please bake. Cherry preferred. Do not send store bought.',0,'40 pies short','A real crisis. It costs only flour.'],
+  [3,'account','text','Streaming','You signed up for a free month yesterday.','Welcome! Your free month ends on the 24th. Change or cancel any time in Settings.',0,'any time in Settings','You signed up, and it sends you to your own app.'],
+  [3,'shop','call','Hardware store','You ordered a porch light.','Your porch light came in. It’s paid for already, so just bring your name to the counter.',0,'paid for already','Your order, nothing owed, pick up in person.'],
+  [3,'money','text','Grandson Leo',0,'can u pay me back the $8 for your crossword book whenever. no rush. love u',0,'whenever. no rush','A real debt, a real kid, zero pressure.'],
+].map(([level, theme, channel, from, ctx, text, tactic, tell, why], id) => ({id, level, theme, channel, from, ctx:ctx || '', text, scam:!!tactic, tactic:tactic || 'alarm', tell, why}));
+
+const TRICKS = {
+  urgency:['The countdown', 'A deadline is there to stop you thinking.'],
+  secrecy:['“Don’t tell anyone”', 'They fear what a second person would say.'],
+  authority:['The badge', 'Titles, logos and caller ID can all be faked.'],
+  toogood:['The sweetener', 'A nice surprise makes the odd request feel normal.'],
+  panic:['The panic button', 'Fear switches off the part of you that checks.'],
+  small:['The tiny ask', 'The $2 isn’t the prize. Your details are.'],
+  loop:['The fake check', 'Their number or link leads back to them.'],
+  code:['The code grab', 'A code you read out is a key you hand over.'],
+  friend:['The slow friend', 'Weeks of kindness, then a money problem.']
+};
+const FALSE_ALARM = ['The false alarm', 'Scary isn’t the same as fake. Ask what it wants from you, and where it sends you.'];
+
+/* who you ask when you tap Check: name, scam answer, real answer */
+const KNOWN = {
+  delivery:['The store’s own app', 'No delivery problem here.', 'Yes, that’s your order.'], gov:['The official website', 'We didn’t send that.', 'Yes, that notice is ours.'],
+  money:['Your grown-up child', 'That’s a scam. Don’t send a thing!', 'Yes, that’s fine.'], family:['Their saved number', 'Not us! Everyone’s fine.', 'Yep, that’s true.'],
+  account:['The app’s own settings', 'No alerts on your account.', 'Yes, this one came from us.'], bank:['The number on your card', 'That wasn’t us. Your money’s fine.', 'Yes, that was us.'],
+  friend:['Someone you trust', 'Oh no. That’s a classic scam.', 'Ha, yes, that’s real.'], work:['The club secretary', 'That wasn’t me!', 'Yes, that’s real.'],
+  shop:['The store’s own app', 'That isn’t from us.', 'Yes, that’s from us.'], school:['The school’s saved number', 'We didn’t call you.', 'Yes, that was us.'], health:['The clinic’s saved number', 'We didn’t call you.', 'Yes, that was us.']
+};
+
+const MISSIONS = [
+  {text:'Catch 3 delivery scams', goal:3, add:(o, r) => o.caught && o.card.theme === 'delivery'},
+  {text:'Get a streak of 8', goal:8, top:r => r.combo},
+  {text:'Trust 6 real messages', goal:6, add:o => o.right && !o.card.scam},
+  {text:'Handle a phone call well', goal:1, add:o => o.bossWon},
+  {text:'Catch 3 scams from “family” or “friends”', goal:3, add:o => o.caught && /family|friend/.test(o.card.theme)},
+  {text:'Reach level 4', goal:4, top:r => r.level},
+  {text:'Catch 4 fake calls', goal:4, add:o => o.caught && o.card.channel === 'call'},
+  {text:'Use Check 3 times', goal:3, add:o => o.action === 'check'},
+  {text:'Catch 3 code or account scams', goal:3, add:o => o.caught && o.card.theme === 'account'}
+];
+
+/* ---------- RUN LOGIC (no page needed) ---------- */
+const HEARTS = 3, CHARGES = 3, WAVE = 5, PER_LEVEL = 4, DAILY_CARDS = 20;
+function random(seed){
+  let h = 2166136261;
+  for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+/* easy cards first, loosely mixed; cards you've met often come later */
+function buildDeck(rnd, seen, from){
+  return CARDS.filter(c => c.level >= from).map(c => [c.level + rnd() * 1.3 + Math.min(3, seen[c.id] || 0) * .5, c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+function startRun({seed, daily = false, warm = 0, seen = {}}){
+  const rnd = random(seed);
+  const deck = buildDeck(rnd, daily ? {} : seen, 1);
+  if (warm) for (const scam of [false, true]){ const i = deck.findIndex(c => c.level === 1 && c.scam === scam); deck.unshift(deck.splice(i, 1)[0]); }
+  return {rnd, daily, deck, warm, count:0, hearts:HEARTS, checks:CHARGES, score:0, combo:0, longest:0, level:1, marks:[], fooled:{}, caught:[], bosses:0, boss:false, over:false};
+}
+const cardOf = run => run.deck[0];
+const multiplier = run => Math.min(5, 1 + Math.floor(run.combo / 3));
+/* seconds: enough to read it, then less as you level up */
+const secondsFor = run => { const c = cardOf(run); return (8 + (c.text.length + c.ctx.length) / 14) * Math.max(.7, 1.3 - .06 * (run.level - 1)); };
+function hurt(run){ run.combo = 0; if (--run.hearts <= 0) run.over = true; }
+/* action: 'scam', 'real', 'check' or 'timeout'. left: share of the timer remaining. */
+function judge(run, action, left = 0){
+  const card = cardOf(run), warm = run.warm > 0;
+  if (run.over || (action === 'check' && run.checks < 1)) return null;
+  const right = action === 'check' || action === (card.scam ? 'scam' : 'real');
+  const o = {card, action, right, warm, caught:right && card.scam, points:0, levelUp:false};
+  if (action === 'check'){ run.checks--; o.points = 40; }
+  else if (right){ run.combo++; run.longest = Math.max(run.longest, run.combo); o.points = (100 + Math.round(50 * left)) * multiplier(run); }
+  else if (!warm){ hurt(run); const t = card.scam ? card.tactic : 'alarm'; run.fooled[t] = (run.fooled[t] || 0) + 1; }
+  if (run.daily && warm) o.points = 0;
+  run.score += o.points;
+  if (o.caught) run.caught.push(card.tactic);
+  run.deck.shift();
+  if (!run.deck.length) run.deck = buildDeck(run.rnd, {}, 2);
+  if (warm){ run.warm--; return o; }
+  run.count++;
+  run.marks.push(action === 'check' ? 'c' : right ? 'y' : 'n');
+  const level = 1 + Math.floor(run.count / PER_LEVEL);
+  if (!run.over){
+    o.levelUp = level > run.level; run.level = level;
+    if (run.daily && run.count >= DAILY_CARDS) run.over = true; else run.boss = run.count % WAVE === 0;
+  }
+  return o;
+}
+/* A boss is worth it: win and heal, lose and it hurts. Skipping changes nothing. */
+function bossDone(run, points){
+  run.boss = false; run.bosses++;
+  if (points === null) return {bossWon:false, skipped:true};
+  const bossWon = points >= 60;
+  if (bossWon){ run.score += 500; run.hearts = Math.min(HEARTS, run.hearts + 1); run.checks++; } else hurt(run);
+  return {bossWon};
+}
+function shareDaily(day, run){
+  const rows = run.marks.map(m => ({y:'🟩', n:'🟥', c:'🟦'}[m])).join('').match(/(?:🟩|🟥|🟦){1,10}/gu) || [];
+  return 'Scam Call Arcade, daily run ' + day + '\n' + rows.join('\n') + '\n' + run.score + ' points, longest streak ' + run.longest;
+}
+if (typeof module !== 'undefined') module.exports = {CARDS, TRICKS, KNOWN, MISSIONS, DAILY_CARDS, random, dayKey, buildDeck, startRun, cardOf, secondsFor, judge, bossDone, shareDaily};
+if (typeof document === 'undefined' || !window.SCA) return;
+
+/* ---------- INTERFACE ---------- */
+const S = window.SCA, {el, icon, show, sfx, store, guard, calm} = S;
+const HEART = 'M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.4c0 6.1-8.5 11.2-8.5 11.2z', FLAME = 'M12.5 2c.6 4-4.8 6-4.8 11a2.6 2.6 0 0 0 3 2.6C9 13 11.5 11 12 9c3 2 5.500 4.500 5.500 8A5.600 5.600 0 0 1 12 22a7 7 0 0 1-7-7C5 9 10.500 7 12.500 2z',
+  TICK = 'M5 12.5l5 5L19 7.5', CROSS = 'M6.5 6.5l11 11M17.5 6.5l-11 11', PAUSE = 'M9 6v12M15 6v12', SHIELD = 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2.200 2.200L15.200 10',
+  PHONE = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z', MAIL = 'M4 6h16v12H4zM4 7l8 6 8-6', CHAT = 'M4 5h16v11H10l-4 4v-4H4z';
+const button = (cls, text, on, ...more) => el('button', {type:'button', class:cls, on}, ...[text, ...more]);
+
+/* saved on this device only */
+const CAREER = [[0, 'Rookie'], [1500, 'Call Screener'], [5000, 'Skeptic'], [12000, 'Scam Spotter'], [25000, 'Scam Buster'], [50000, 'Unfoolable']];
+const save = Object.assign({xp:0, heard:{}, best:0, runs:0, seen:{}, caught:[], missions:[0, 1, 2].map(id => ({id, n:0})), next:3, daily:null, relaxed:false},
+  (() => { try { const v = JSON.parse(store.get('arcade-save')); return v && Array.isArray(v.caught) && Array.isArray(v.missions) && v.missions.every(m => MISSIONS[m.id]) ? v : {}; } catch (e) { return {}; } })());
+const keep = () => store.set('arcade-save', JSON.stringify(save));
+
+let run = null, ui = null, day = '', fresh = [];
+
+function missionList(){
+  return el('ul', {class:'rows missions'}, ...save.missions.map(m => {
+    const goal = MISSIONS[m.id].goal, done = m.n >= goal;
+    return el('li', {class:done ? 'done' : ''}, el('span', {}, MISSIONS[m.id].text), el('b', {}, done ? icon(TICK, true) : null, Math.min(m.n, goal) + '/' + goal));
+  }));
+}
+function track(o){
+  for (const m of save.missions){
+    const q = MISSIONS[m.id];
+    if (m.n >= q.goal) continue;
+    m.n = q.top ? Math.max(m.n, q.top(run)) : m.n + (q.add(o) ? 1 : 0);
+    if (m.n >= q.goal){ const gift = !run.daily; if (gift) run.checks++; note('Mission done' + (gift ? ': +1 Check' : '')); }
+  }
+  if (o.caught && !save.caught.includes(o.card.tactic)){ save.caught.push(o.card.tactic); fresh.push(o.card.tactic); note('New in your collection: ' + TRICKS[o.card.tactic][0]); }
+  if (o.card) save.seen[o.card.id] = (save.seen[o.card.id] || 0) + 1;
+  keep();
+}
+
+function career(){
+  const i = CAREER.reduce((n, [at], j) => save.xp >= at ? j : n, 0), next = CAREER[i + 1];
+  const fill = el('i'); fill.style.width = (next ? Math.round((save.xp - CAREER[i][0]) / (next[0] - CAREER[i][0]) * 100) : 100) + '%';
+  return el('div', {class:'career'}, el('div', {}, el('b', {}, CAREER[i][1]), el('span', {}, next ? (next[0] - save.xp) + ' to ' + next[1] : 'Top rank')), el('div', {class:'meter', 'aria-hidden':'true'}, fill));
+}
+function help(){
+  const block = (head, lines) => el('section', {class:'card'}, el('h2', {}, head), ...lines.map(t => el('p', {}, t)));
+  show('light', el('div', {class:'page help'},
+    el('div', {}, el('h1', {class:'display ask'}, 'Got a real one?'), el('p', {class:'lead'}, 'It happens to smart people. Move fast, and don’t feel embarrassed.')),
+    block('Someone is pressuring you now', ['Hang up or stop replying. Call back on a number you already know.']),
+    block('You sent money or card details', ['Call the bank or card company right away.']),
+    block('You shared a password or code', ['Change the password, sign out other devices and turn on two-step sign-in.']),
+    block('Report it (United States)', ['Go to ReportFraud.ftc.gov. Forward scam texts to 7726.', 'Age 60 or over? National Elder Fraud Hotline: 1-833-372-8311, weekdays 10 to 6 Eastern.']),
+    block('Privacy', ['No accounts, no ads, no tracking. Your scores stay on this device.'])), 'Home');
+}
+function home(){
+  stop(); run = null;
+  S.progress.textContent = '';
+  const get = id => document.getElementById(id).content.cloneNode(true);
+  const timer = button('plain', '', () => { save.relaxed = !save.relaxed; keep(); paint(); });
+  const paint = () => { timer.textContent = save.relaxed ? 'Relaxed: no timer' : 'Timer: on'; };
+  paint();
+  show('wall', el('div', {class:'page title arc-home'}, get('hero'),
+    el('div', {class:'brand'}, get('art'), el('h1', {class:'display'}, 'Scam Call Arcade')),
+    el('p', {}, 'Your phone won’t stop buzzing. Scam or real? You’ve got seconds.'),
+    button('big', 'Play', () => begin(false)),
+    el('div', {class:'grid2'}, button('plain', 'Daily run', () => begin(true)), button('plain', 'Collection ' + save.caught.length + '/' + Object.keys(TRICKS).length, collection),
+      button('plain', 'Story calls', () => S.title(true)), timer),
+    save.runs ? career() : null,
+    el('p', {class:'small'}, save.best ? 'Your best: ' + save.best + ' points' : 'Every person and company in here is made up.'),
+    button('link', 'Got a real scam? Get help', help)));
+}
+S.home = home;
+S.restart = () => begin(run && run.daily);
+
+function collection(){
+  show('light', el('div', {class:'page'},
+    el('div', {}, el('h1', {class:'display ask'}, 'Scam Collection'), el('p', {class:'lead'}, 'Catch a trick in a run to unlock its card. ' + save.caught.length + ' of ' + Object.keys(TRICKS).length + ' so far.')),
+    el('ul', {class:'tricks'}, ...Object.entries(TRICKS).map(([id, [name, tip]]) => save.caught.includes(id)
+      ? el('li', {class:'card got'}, icon(TICK, true), el('b', {}, name), el('p', {}, tip)) : el('li', {class:'card'}, el('b', {}, name), el('p', {}, 'Not caught yet')))),
+    el('section', {}, el('h2', {}, 'Missions'), missionList())), 'Home');
+}
+
+function begin(daily){
+  day = dayKey(new Date()); fresh = [];
+  save.missions = save.missions.map(m => { if (m.n < MISSIONS[m.id].goal) return m; const id = save.next % MISSIONS.length; save.next++; return {id, n:0}; });
+  run = startRun({seed:daily ? day : Date.now() + ':' + Math.random(), daily, warm:save.runs ? 0 : 2, seen:save.seen});
+  /* short calls first, unheard ones before repeats; the long story calls join after */
+  const long = new Set(SCENARIOS.map(s => s.id));
+  run.bossOrder = SCENARIOS.concat(CALLS).map(s => [run.rnd() + (long.has(s.id) ? 1 : 0) + (!daily && save.heard[s.id] || 0) * 2, s]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  run.relaxed = save.relaxed; run.missed = [];
+  table(); deal();
+}
+
+/* the play screen: built once, then cards come and go */
+function table(){
+  stop();
+  const u = ui = {phase:'off', left:0, total:1, last:Date.now(), notes:0};
+  u.hearts = el('div', {class:'hp', role:'img'}); u.score = el('b', {class:'pts-now'}, String(run.score)); u.combo = el('b', {class:'combo'}); u.pips = el('div', {class:'pips', 'aria-hidden':'true'});
+  u.bar = el('i'); u.time = el('div', {class:'time', 'aria-hidden':'true'}, u.bar);
+  u.stage = el('div', {class:'stage'}); u.deck = el('div', {class:'deck'}); u.fx = el('div', {class:'fx', role:'status'});
+  u.root = el('div', {class:'arc-play'}, el('h1', {class:'sr'}, 'Arcade run'),
+    el('div', {class:'hud'},
+      el('div', {class:'stat'}, el('small', {}, 'Health'), u.hearts),
+      el('div', {class:'stat mid'}, el('small', {}, 'Score'), u.score),
+      el('div', {class:'stat end'}, el('small', {}, 'Streak'), u.combo, u.pips)), u.time, u.stage, u.deck, u.fx);
+  show('wall live arc', u.root, null);
+  S.homeBtn.hidden = false; S.homeBtn.replaceChildren(icon(PAUSE, true), el('span', {class:'sr'}, 'Pause'));
+  hud();
+  u.tick = setInterval(() => {
+    const now = Date.now(), d = Math.min(300, now - u.last); u.last = now;
+    if (u.phase !== 'card' || !u.timed || u.paused) return;
+    const before = Math.ceil(u.left); u.left -= d / 1000;
+    if (u.left <= 0) return answer('timeout');
+    u.bar.style.transform = 'scaleX(' + u.left / u.total + ')';
+    u.time.classList.toggle('low', u.left < 3.5);
+    if (u.left < 3 && Math.ceil(u.left) < before) sfx.tone(660, 0, .05, 'square', .04);
+  }, 100);
+}
+function stop(){ if (ui){ clearInterval(ui.tick); clearTimeout(ui.auto); ui = null; } }
+function hud(){
+  ui.hearts.replaceChildren(icon(HEART), ...Array.from({length:HEARTS}, (_, i) => el('i', {class:i < run.hearts ? 'on' : ''})));
+  ui.hearts.className = 'hp h' + Math.max(0, run.hearts);
+  ui.hearts.setAttribute('aria-label', run.hearts + ' of ' + HEARTS + ' hearts');
+  ui.score.textContent = String(run.score);
+  const m = multiplier(run);
+  ui.combo.className = 'combo' + (m > 1 ? ' hot' : '') + (m > 3 ? ' blaze' : '');
+  ui.combo.replaceChildren(icon(FLAME), 'x' + m);
+  /* three pips fill toward the next multiplier */
+  ui.pips.replaceChildren(...[0, 1, 2].map(i => el('i', {class:m >= 5 || i < run.combo % 3 ? 'on' : ''})));
+  const toCall = WAVE - run.count % WAVE;
+  S.progress.textContent = (run.daily ? 'Daily ' + Math.min(DAILY_CARDS, run.count + 1) + '/' + DAILY_CARDS : 'Level ' + run.level) + (toCall === 1 ? ' · call next' : ' · call in ' + toCall);
+}
+/* short-lived text on top of the card. Effects never block a tap. */
+function pop(cls, text, ms){ if (!ui) return; const n = el('div', {class:cls}, text), u = ui; u.fx.append(n); setTimeout(() => n.remove(), ms); return n; }
+/* rewards are listed inside the answer panel, so they never cover the hearts or the message */
+function note(text){ const r = ui && ui.deck.querySelector('.reason'); if (r) r.append(el('p', {class:'earned'}, text)); }
+function sparks(){
+  if (calm.matches) return;
+  for (let i = 0; i < 12; i++){ const s = pop('spark', '', 700), a = i / 12 * 6.28; s.style.setProperty('--x', Math.cos(a) * 130 + 'px'); s.style.setProperty('--y', Math.sin(a) * 110 + 'px'); }
+}
+
+function deal(){
+  if (run.over) return results();
+  if (run.boss) return offer();
+  const u = ui, c = cardOf(run), warm = run.warm;
+  u.fx.replaceChildren(); /* nothing from the last card may cover this one */
+  u.phase = 'card'; u.ok = guard(250); u.timed = !warm && !run.relaxed;
+  u.total = u.left = secondsFor(run); u.last = Date.now();
+  u.time.classList.toggle('off', !u.timed); u.time.classList.remove('low'); u.bar.style.transform = 'scaleX(1)';
+  const kind = {text:['Text', CHAT], call:['Call', PHONE], email:['Email', MAIL]}[c.channel];
+  u.body = el('p', {class:'said'}, c.text);
+  u.card = el('article', {class:'ncard ' + c.channel, tabindex:'-1'},
+    el('header', {}, el('span', {class:'chan'}, icon(kind[1], c.channel !== 'call')), el('b', {}, c.from), el('small', {}, kind[0])),
+    c.ctx && el('p', {class:'ctx'}, c.ctx), u.body,
+    el('span', {class:'stampy no', 'aria-hidden':'true'}, 'SCAM'), el('span', {class:'stampy yes', 'aria-hidden':'true'}, 'REAL'));
+  swipe(u.card);
+  const hint = warm ? (warm === 2 ? 'Smells fishy? Swipe left or tap Scam.' : 'Looks fine? Swipe right or tap Real.')
+    : !save.runs && !run.count && u.timed ? 'Now the timer’s on. Not sure? Check it first.' : null;
+  u.stage.replaceChildren(...[hint ? el('p', {class:'coach'}, hint) : null, u.card].filter(Boolean));
+  u.stage.scrollTop = 0;
+  const check = button('judge check', icon(SHIELD, true), () => answer('check'), 'Check it first', el('small', {}, run.checks + (run.checks === 1 ? ' use left' : ' uses left')));
+  check.disabled = run.checks < 1;
+  u.deck.className = 'deck';
+  u.deck.replaceChildren(button('judge no', icon(CROSS, true), () => answer('scam'), 'Scam'), button('judge yes', icon(TICK, true), () => answer('real'), 'Real'), check);
+  u.card.focus({preventScroll:true});
+  hud();
+  if (run.hearts === 1) sfx.tone(72, 0, .14, 'sine', .25), sfx.tone(62, .2, .18, 'sine', .2);
+  if (c.channel === 'call') sfx.tone(700, 0, .08, 'triangle', .08), sfx.tone(560, .1, .08, 'triangle', .08), sfx.buzz([60, 40, 60]); else sfx.ping();
+}
+
+/* the card follows the finger; far enough or fast enough counts as an answer */
+function swipe(card){
+  let x0 = null, t0 = 0, dx = 0;
+  const move = d => { dx = d; card.style.transform = d ? 'translateX(' + d + 'px) rotate(' + d / 22 + 'deg)' : ''; card.style.setProperty('--no', String(Math.min(1, Math.max(0, -d / 90)))); card.style.setProperty('--yes', String(Math.min(1, Math.max(0, d / 90)))); };
+  const end = e => {
+    if (x0 === null) return;
+    const d = dx, fast = Math.abs(d) > 35 && Math.abs(d) / (Date.now() - t0 + 1) > .6;
+    x0 = null; card.classList.remove('drag'); move(0);
+    if (e.type === 'pointerup' && (Math.abs(d) > 90 || fast)){ sfx.unlock(); answer(d < 0 ? 'scam' : 'real'); }
+  };
+  card.addEventListener('pointerdown', e => { if (!ui || ui.phase !== 'card' || e.button) return; x0 = e.clientX; t0 = Date.now(); card.classList.add('drag'); try { card.setPointerCapture(e.pointerId); } catch (x) {} });
+  card.addEventListener('pointermove', e => { if (x0 !== null && ui && ui.phase === 'card') move(e.clientX - x0); });
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+}
+
+function answer(action){
+  const u = ui;
+  if (!u || u.phase !== 'card' || u.paused || (action !== 'timeout' && !u.ok())) return;
+  const o = judge(run, action, u.timed ? Math.max(0, u.left / u.total) : 0);
+  if (!o) return;
+  const c = o.card, i = c.text.indexOf(c.tell);
+  if (!o.right && !o.warm) run.missed.push(c);
+  u.phase = 'why'; u.out = c.scam ? 'out-left' : 'out-right'; u.levelUp = o.levelUp;
+  u.card.style.transform = '';
+  u.card.classList.add('judged', c.scam ? 'is-scam' : 'is-real');
+  u.body.replaceChildren(c.text.slice(0, i), el('mark', {}, c.tell), c.text.slice(i + c.tell.length));
+  const truth = c.scam ? 'scam' : 'real', k = KNOWN[c.theme];
+  const head = action === 'check' ? 'Checked. It’s ' + (c.scam ? 'a scam' : 'real') : action === 'timeout' ? 'Too slow. It was ' + (c.scam ? 'a scam' : 'real')
+    : o.right ? (c.scam ? 'Caught it!' : 'Yes, it’s real') : c.scam ? 'That was a scam' : 'That one was real';
+  const go = button('big', run.over ? 'See how you did' : 'Next', next);
+  u.deck.className = 'deck why';
+  u.deck.replaceChildren(el('div', {class:'card reason ' + (o.right ? 'good' : 'bad'), role:'status'},
+    action === 'check' ? el('div', {class:'blue-chat'}, el('small', {}, k[0]), el('p', {class:'me'}, 'Is this real?'), el('p', {}, c.scam ? k[1] : k[2])) : null,
+    el('b', {}, icon(o.right ? TICK : CROSS, true), head), el('p', {}, c.why)), go);
+  u.ok = guard(350);
+  go.focus({preventScroll:true});
+  hud(); track(o);
+  const mark = u.body.querySelector('mark'); if (mark && mark.scrollIntoView) mark.scrollIntoView({block:'nearest'});
+  if (o.points) pop('points', '+' + o.points, 1000);
+  if (o.right){
+    const n = Math.min(run.combo, 12);
+    sfx.tone(440 * Math.pow(2, n / 12), 0, .12, 'triangle', .13); sfx.tone(660 * Math.pow(2, n / 12), .08, .18, 'triangle', .12); sfx.buzz(20);
+    if (action !== 'check'){ sparks(); if (run.combo % 3 === 0 && run.combo <= 12) note('Streak of ' + run.combo + ': x' + multiplier(run) + ' points'); }
+    /* a right answer moves on by itself; a wrong one waits for you */
+    if (!run.relaxed && !o.warm && action !== 'check') u.auto = setTimeout(() => { if (ui === u && u.phase === 'why' && !u.paused) next(true); }, 1500 + c.why.length * 38);
+  } else {
+    sfx.bad(); sfx.buzz([90, 50, 160]);
+    if (!o.warm){ pop('ouch', '', 700); u.root.classList.add('shake'); setTimeout(() => u.root.classList.remove('shake'), 450); }
+  }
+}
+function next(auto){
+  const u = ui;
+  if (!u || u.phase !== 'why' || (auto !== true && !u.ok())) return;
+  clearTimeout(u.auto); u.phase = 'off';
+  u.card.classList.add(u.out);
+  const up = u.levelUp && !run.boss;
+  setTimeout(() => { if (ui !== u) return; deal(); if (up) banner(); }, calm.matches ? 0 : 170);
+}
+function banner(){ if (run.daily) return; pop('level display', 'Level ' + run.level, 1300); [523, 659, 784, 1047].forEach((f, i) => sfx.tone(f, i * .07, .16, 'triangle', .1)); }
+
+/* boss calls borrow one story scenario */
+function offer(){
+  const s = run.bossOrder[run.bosses % run.bossOrder.length], level = run.level;
+  stop();
+  save.heard[s.id] = (save.heard[s.id] || 0) + 1; keep();
+  const back = (points, result) => {
+    const o = bossDone(run, points);
+    if (o.skipped){ table(); deal(); return; }
+    const end = result.s.ends[result.run.end];
+    track(o);
+    show('wall', el('div', {class:'page boss'}, el('div', {class:'boss-top'},
+      el('div', {class:'seal ' + (o.bossWon ? 'won' : 'lost'), 'aria-hidden':'true'}, icon(o.bossWon ? TICK : CROSS, true)),
+      el('h1', {class:'display'}, o.bossWon ? 'Nailed it!' : 'That one cost you'),
+      el('p', {class:'lead'}, (s.legit ? 'It was real. ' : 'It was a scam. ') + end.text),
+      el('p', {class:'gain'}, o.bossWon ? '+500 points, +1 Check and a heart back' : 'You lost a heart')),
+      button('big', run.over ? 'See how you did' : 'Back to the run', () => { if (run.over) return results(); table(); deal(); })), null);
+    S.progress.textContent = '';
+    if (o.bossWon) sfx.good(); else { sfx.bad(); sfx.buzz(200); }
+  };
+  show('dark', el('div', {class:'page boss'}, el('div', {class:'boss-top'},
+    el('div', {class:'avatar ringing', 'aria-hidden':'true'}, icon(PHONE)),
+    el('h1', {class:'display'}, 'Phone’s ringing'), el('p', {class:'lead'}, s.from + '. Talk it through, no timer.'),
+    el('ul', {class:'rows'}, el('li', {}, 'Win: +500, +1 Check and a heart back'), el('li', {}, 'Lose: one heart'))),
+    el('div', {class:'boss-go'}, button('big', 'Take it on', () => S.playStory(s, back)), button('plain', 'Let it ring', () => back(null)))), null);
+  S.progress.textContent = 'Level ' + level;
+  sfx.ring();
+}
+
+function results(){
+  stop();
+  const r = run, before = save.best, best = !r.daily && r.score > before, first = r.daily && (!save.daily || save.daily.day !== day);
+  save.runs++;
+  const was = CAREER.filter(([at]) => save.xp >= at).length;
+  save.xp += r.score;
+  const rankUp = CAREER.filter(([at]) => save.xp >= at).length > was;
+  if (best) save.best = r.score;
+  if (first) save.daily = {day, score:r.score, text:shareDaily(day, r)};
+  keep();
+  const worst = Object.entries(r.fooled).sort((a, b) => b[1] - a[1])[0], trick = worst && (TRICKS[worst[0]] || FALSE_ALARM);
+  const right = r.marks.filter(m => m !== 'n').length, points = el('span', {'aria-hidden':'true'});
+  const said = el('p', {role:'status'}), out = el('p', {class:'copy', tabindex:'0', hidden:''});
+  const line = r.daily ? (first ? 'That’s your daily score for today.' : 'Practice. Today’s score stays at ' + save.daily.score + '.') : best ? (before ? 'New best! It was ' + before + '.' : 'Your first score. Beat it?') : 'Your best: ' + save.best;
+  const row = (a, b) => el('li', {}, el('span', {}, a), el('b', {}, String(b)));
+  S.progress.textContent = '';
+  show('light', el('div', {class:'page footed arc-end'},
+    el('div', {class:'rank'}, el('p', {class:'score'}, points, el('span', {class:'sr'}, String(r.score)), ' points'), el('h1', {class:'display'}, r.daily ? 'Daily run done' : 'You reached level ' + r.level), el('p', {class:'sum'}, line)),
+    r.daily ? el('div', {class:'extras'}, button('plain', 'Share today’s result', () => S.share(save.daily.text, said, out)), said, out) : null,
+    el('section', {class:'card'}, el('h2', {}, trick ? 'What fooled you' : 'Nothing fooled you'), trick ? el('p', {}, el('b', {}, trick[0] + '. '), trick[1]) : el('p', {}, 'Not one slip. Nice.')),
+    el('section', {class:'card'}, el('h2', {}, rankUp ? 'Rank up!' : 'Your rank'), career()),
+    r.missed && r.missed.length ? el('section', {class:'misses'}, el('h2', {}, 'Messages that got you'), ...r.missed.slice(-3).map(c => {
+      const i = c.text.indexOf(c.tell);
+      return el('div', {class:'card miss ' + (c.scam ? 'is-scam' : 'is-real')}, el('b', {}, c.from + (c.scam ? ' · scam' : ' · real')),
+        el('p', {}, c.text.slice(0, i), el('mark', {}, c.tell), c.text.slice(i + c.tell.length)), el('p', {class:'small'}, c.why));
+    })) : null,
+    el('ul', {class:'rows listing'}, row('Longest streak', r.longest), row('Right answers', right + ' of ' + r.marks.length), row('Scam Collection', save.caught.length + '/' + Object.keys(TRICKS).length + (fresh.length ? ' (' + fresh.length + ' new)' : ''))),
+    el('section', {}, el('h2', {}, 'Missions'), missionList()),
+    el('div', {class:'foot'}, button('big', r.daily ? 'Play an arcade run' : 'One more run', () => begin(false)))), 'Home');
+  S.countUp(points, r.score);
+  if (best || !trick) sfx.good();
+}
+
+/* pause: by button, by key, or when you leave the tab */
+const relax = button('plain', '', () => { run.relaxed = save.relaxed = !save.relaxed; keep(); if (ui && ui.phase === 'card' && !run.warm){ ui.timed = !run.relaxed; ui.time.classList.toggle('off', run.relaxed); } paintRelax(); });
+const paintRelax = () => { relax.textContent = save.relaxed ? 'Turn the timer on' : 'Relaxed: no timer'; };
+const paused = el('dialog', {'aria-labelledby':'paused-title'}, el('h2', {id:'paused-title'}, 'Paused'), el('p', {}, 'Take your time.'),
+  button('big', 'Keep playing', () => paused.close()), relax, button('plain', 'End this run', () => { paused.close(); run.over = true; results(); }));
+document.body.append(paused);
+paused.addEventListener('close', () => { if (!ui) return; ui.paused = false; ui.last = Date.now(); });
+function pause(){
+  if (!ui || paused.open || !paused.showModal) return;
+  ui.paused = true; clearTimeout(ui.auto); paintRelax(); sfx.quiet(); paused.showModal();
+}
+S.onHome = () => { if (!ui) return false; pause(); return true; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('keydown', e => {
+  if (!ui || ui.paused || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const act = {ArrowLeft:'scam', ArrowRight:'real', ArrowUp:'check', ArrowDown:'check'}[e.key];
+  if (act){ e.preventDefault(); if (ui.phase === 'why') next(); else answer(act); }
+  else if (e.key === 'Escape' || e.key === 'p'){ e.preventDefault(); pause(); }
+});
+home();
+})();
+</script>
+<script>
+/* offline after the first visit, when served over https */
+if (typeof location !== 'undefined' && location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* iOS Safari only unlocks sound from a touch */
+document.addEventListener('touchend', () => { if (window.SCA) window.SCA.sfx.unlock(); }, {passive:true});
+</script>
+</body>
+</html>
