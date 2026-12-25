@@ -492,6 +492,10 @@ dialog[aria-labelledby=paused-title]{background:var(--card, #fff)}
 .boss .plain{color:#fff}
 </style>
 <style>
+html{font-size:112.5%}
+#progress{white-space:nowrap;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:380px){html{font-size:106.25%}}
+@media (max-height:700px){.boss{overflow-y:auto;gap:10px}.boss-top{gap:6px;flex:none}.boss .avatar,.boss .seal{width:52px;height:52px}.boss h1{font-size:1.6rem}.boss .lead,.boss .rows{font-size:.875rem}}
 body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 .copy{-webkit-user-select:text;user-select:text}
 button,.ncard{touch-action:manipulation}
@@ -561,7 +565,7 @@ button,.ncard{touch-action:manipulation}
     <circle cx="209" cy="346" r="15.5" fill="url(#h5)"/><circle cx="248" cy="326" r="15.5" fill="url(#h6)"/>
   </g>
   <g font-size="16" font-weight="500">
-    <g transform="translate(16 66)"><path d="M20 0H113a20 20 0 0 1 0 40H20Q12 40 8 37Q4 40-4 40Q1 35 1 26V20A19 19 0 0 1 20 0Z" fill="#e9e9eb"/><text x="17" y="25.5" fill="#000">Don’t tell Mom</text></g>
+    <g transform="translate(16 66)"><path d="M20 0H113a20 20 0 0 1 0 40H20Q12 40 8 37Q4 40-4 40Q1 35 1 26V20A19 19 0 0 1 20 0Z" fill="#e9e9eb"/><text x="17" y="25.5" fill="#000">It’s me, Gran</text></g>
     <g transform="translate(262 146)" fill="#fff"><path d="M20 0H93a19 19 0 0 1 19 19V26Q112 35 117 40Q109 40 105 37Q101 40 93 40H20a20 20 0 0 1 0-40Z" fill="#1f853c"/><text x="15" y="25.5">Who’s this?</text></g>
     <g transform="translate(226 234)" fill="#fff"><path d="M20 0H125a19 19 0 0 1 19 19V26Q144 35 149 40Q141 40 137 37Q133 40 125 40H20a20 20 0 0 1 0-40Z" fill="#006fe6"/><text x="15" y="25.5">Danny, you OK?</text></g>
   </g>
@@ -603,9 +607,9 @@ const TACTICS = {
 const SCENARIOS = [
   {
     id:'bank', kind:'call', title:'Bank fraud call', legit:false,
-    from:'Marrowby Bank', number:'555-0118', context:'Your debit card is with Marrowby Bank. Friday’s rent is in there.',
+    from:'Marrowby Bank', number:'555-0118', context:'Your debit card is with Marrowby Bank. Your savings are in there.',
     voice:{pitch:.9, rate:1.05}, start:'t1',
-    friend:{name:'Jess', via:'Your roommate, a saved contact', lines:[{me:'Someone just called pretending to be my bank'}, 'omg. did you send anything?', {me:'Nope. I checked with the real one. Rent’s still there.'}, 'good. he can’t have it']},
+    friend:{name:'Jean', via:'Your friend, a saved contact', lines:[{me:'Someone just called pretending to be my bank'}, 'omg. did you send anything?', {me:'No. I checked with the real one. My savings are still there.'}, 'good. he can’t have it']},
     turns:{
       t1:{pressure:40, lines:[
         'Hi, this is Colin from the fraud team at Marrowby Bank.',
@@ -619,7 +623,7 @@ const SCENARIOS = [
           {kind:'verify', text:'“Got to go. I’ll call the number on my card.”', end:'verified', check:{found:'You call the number on your card. There’s no $640 charge.'}},
           {kind:'exit', text:'Hang up, then block this number', end:'exited'}]},
       t2:{pressure:70, lines:[
-        'So I can stop this one, but they’re still inside your account. I can see your rent money. We’ve got maybe four minutes.',
+        'So I can stop this one, but they’re still inside your account. I can see your savings. We’ve got maybe four minutes.',
         'I’ve opened a safe account for you. Move your balance over and they can’t reach it.',
         'If the app shows you a warning, skip it. It does that for everyone.'],
         choices:[
@@ -640,11 +644,11 @@ const SCENARIOS = [
           {kind:'exit', text:'Hang up and report him', end:'exited'}]}
     },
     ends:{
-      verified:{points:100, title:'You called the real bank', text:'Your rent is right where you left it. There’s no $640 charge, no Colin, and no such thing as a “safe account”.'},
-      exited:{points:80, title:'You got out', text:'Colin moves on to somebody else. Your heart’s still racing, but the rent money hasn’t moved. One quick call to the number on your card would also tell you nothing else is wrong.'},
+      verified:{points:100, title:'You called the real bank', text:'Your savings are right where you left them. There’s no $640 charge, no Colin, and no such thing as a “safe account”.'},
+      exited:{points:80, title:'You got out', text:'Colin moves on to somebody else. Your heart’s still racing, but your savings haven’t moved. One quick call to the number on your card would also tell you nothing else is wrong.'},
       stalled:{points:50, title:'He ran out of answers', text:'Colin mumbles something about head office, then the call drops. You lost nothing, but you gave him a lot of time to work on you.'},
       passed:{points:0, title:'The supervisor was in on it', text:'She was calm and kind, and she talked you through the transfer. The “safe account” was theirs. Calling the real bank straight away gives you the best chance of getting it back.'},
-      moved:{points:0, title:'The rent money’s gone', text:'The “safe account” was his. Because you sent the transfer yourself, it’s hard to claw back. Calling the real bank straight away gives you the best chance.'}
+      moved:{points:0, title:'Your savings are gone', text:'The “safe account” was his. Because you sent the transfer yourself, it’s hard to claw back. Calling the real bank straight away gives you the best chance.'}
     },
     plain:['Hi, this is Colin from the fraud team', 'Somebody’s trying to spend $640', 'I can’t see the full number from here.'],
     flags:[
@@ -657,9 +661,9 @@ const SCENARIOS = [
   },
   {
     id:'parcel', kind:'text', title:'Missed parcel text', legit:false,
-    from:'ZipFinch Parcels', number:'555-0163', context:'You saved two months for sneakers you bought online. They’re late.', time:'5:38 PM',
+    from:'ZipFinch Parcels', number:'555-0163', context:'You ordered a birthday present for your granddaughter. It’s late.', time:'5:38 PM',
     start:'t1',
-    friend:{name:'Mom', via:'Mom, from your contacts', lines:[{me:'Did you get a weird text about a package?'}, 'Yes! Same one. I haven’t even ordered anything.', {me:'It’s fake. My sneakers come Thursday.'}, 'Deleting it now. Thanks for telling me.']},
+    friend:{name:'Your daughter', via:'Saved contact', lines:[{me:'Did you get a weird text about a package?'}, 'Yes! Same one. I haven’t even ordered anything.', {me:'It’s fake. The real present comes Thursday.'}, 'Deleting it now. Thanks for telling me.']},
     turns:{
       t1:{pressure:30, lines:[
         'ZipFinch: your package reached the local depot this morning.',
@@ -675,7 +679,7 @@ const SCENARIOS = [
         'Reminder: your package goes back to the sender at 6:00 PM tonight.',
         'A $1.95 redelivery fee is due. Card only.'],
         choices:[
-          {kind:'comply', text:'Pay the $1.95 and get my sneakers', end:'paid', tactic:'small'},
+          {kind:'comply', text:'Pay the $1.95 and get the present', end:'paid', tactic:'small'},
           {kind:'trap', text:'Find my package on their tracking page', next:'t3', cost:30, tactic:'loop', reply:[{note:'The page shows a little truck on a map, and a big “Pay now” button.'}],
             why:'It’s their page, so it shows whatever they want. A truck on a map is just a picture.'},
           {kind:'verify', text:'Open the store’s app and check my order there', end:'verified', check:{found:'The store’s app says Thursday, with a different courier. Nothing to pay.'}},
@@ -691,7 +695,7 @@ const SCENARIOS = [
           {kind:'exit', text:'Report it as spam and leave it at that', end:'exited'}]}
     },
     ends:{
-      verified:{points:100, title:'You checked the actual order', text:'Your sneakers are on a truck with a different courier, due Thursday. No unit number, no $1.95. You can stop checking the door.'},
+      verified:{points:100, title:'You checked the actual order', text:'The present is on a truck with a different courier, due Thursday. No unit number, no $1.95. You can stop checking the door.'},
       exited:{points:80, title:'Straight in the trash', text:'Good call. The text went to thousands of people, and plenty of them happened to be waiting for a package. A look at your real order would settle it.'},
       stalled:{points:50, title:'No photo, no package', text:'They never answer. You’re fine, but replying told them your number is active, so expect more of these.'},
       paid:{points:0, title:'It was never about $1.95', text:'The form took your full card number and passed it on. Two bigger charges land that night, while you’re still listening for the door. The real bank can cancel the card if you call.'},
@@ -706,13 +710,13 @@ const SCENARIOS = [
     real:['Leave the link alone.', 'Check the order in the store’s app or your original confirmation email.', 'Use your phone’s “report junk” option, then delete the text.']
   },
   {
-    id:'family', kind:'call', title:'Brother in trouble', legit:false,
-    from:'Unknown caller', number:'555-0187', context:'Your older brother Danny is away at college. You miss him.',
+    id:'family', kind:'call', title:'Grandson in trouble', legit:false,
+    from:'Unknown caller', number:'555-0187', context:'Your grandson Danny is away at college. You miss him.',
     voice:{pitch:1.05, rate:1.1}, start:'t1',
     turns:{
       t1:{pressure:55, lines:[
-        {note:'It’s your brother’s voice, and it’s shaking.'},
-        'Hey, it’s me. It’s Danny. Please don’t freak out.',
+        {note:'It’s your grandson’s voice, and it’s shaking.'},
+        'Grandma? It’s me. It’s Danny. Please don’t freak out.',
         'I’m okay, but I hit somebody’s car.',
         'Are you at home right now?',
         'My phone’s smashed, so don’t bother calling it. I’m using someone else’s.'],
@@ -725,22 +729,22 @@ const SCENARIOS = [
       t2:{pressure:80, lines:[
         'There’s a lady here from the insurance company. If I pay $900 now, nobody has to call the police.',
         'She’ll take gift cards. You just read her the numbers.',
-        'Don’t tell Mom. Please. I can’t stand her knowing.'],
+        'Don’t tell Dad. Please. I can’t stand him knowing.'],
         choices:[
-          {kind:'comply', text:'“OK. I won’t tell her. I’ll get the cards.”', end:'paid', tactic:'secrecy'},
+          {kind:'comply', text:'“OK. I won’t tell him. I’ll get the cards.”', end:'paid', tactic:'secrecy'},
           {kind:'trap', text:'“Put her on. I want to ask her about it.”', next:'t3', cost:30, tactic:'loop',
             why:'She’s on the same call, so she’s in on it. A second voice from their side isn’t a second opinion.'},
           {kind:'verify', text:'Send a text to Danny’s usual number', end:'verified', check:{name:'Danny', via:'Your saved contact', lines:[{me:'Are you okay?? Please answer'}, 'yeah i’m in the library. why', {me:'Someone called me crying. It was your voice.'}, 'that wasn’t me. i’m fine, i promise']}},
           {kind:'exit', text:'Hang up without saying anything else', end:'exited'}]},
       t3:{pressure:95, lines:[
-        {as:'Woman on the line', t:'Hi, sweetheart. Your brother’s very upset, so let’s be quick.'},
+        {as:'Woman on the line', t:'Hi, sweetheart. Your grandson’s very upset, so let’s be quick.'},
         {as:'Woman on the line', t:'Stay on with me while you walk to the store.'},
         {as:'Woman on the line', t:'If this call drops, I’m calling the police. Is that what you want for Danny?'}],
         choices:[
           {kind:'trap', text:'“Which company? I’ll look it up.”', end:'borrowed', tactic:'authority',
             why:'Finding a real company only proves the company exists. It says nothing about who’s on the phone.'},
           {kind:'ask', text:'“What’s Danny’s middle name?”', end:'stalled'},
-          {kind:'verify', text:'Shout for Mom and call Danny’s phone', end:'verified', check:{name:'Danny', via:'Your saved contact', lines:[{note:'Mom comes running. Danny’s phone rings out, then a text comes in.'}, 'in the library. what’s going on?', {me:'A woman says you crashed a car'}, 'nope. i’m fine. hug mom for me']}},
+          {kind:'verify', text:'Get Grandpa and call Danny’s phone', end:'verified', check:{name:'Danny', via:'Your saved contact', lines:[{note:'Grandpa comes running. Danny’s phone rings out, then a text comes in.'}, 'in the library. what’s going on?', {me:'A woman says you crashed a car'}, 'nope. i’m fine. hug grandpa for me']}},
           {kind:'exit', text:'Hang up on her mid-sentence', end:'exited'}]}
     },
     ends:{
@@ -755,81 +759,81 @@ const SCENARIOS = [
       {quote:'It’s Danny. Please don’t freak out.', tactic:'panic', soft:true, why:'A short audio clip is enough to copy a voice. Sounding like him doesn’t prove it’s him.'},
       {quote:'My phone’s smashed, so don’t bother calling it.', label:'The handy excuse', why:'This is there to explain the strange number and stop you calling the real one.'},
       {quote:'She’ll take gift cards.', label:'Weird way to pay', why:'No insurer, court or police force takes gift cards.'},
-      {quote:'Don’t tell Mom.', tactic:'secrecy', why:'One more person in the room and the story falls apart.'},
+      {quote:'Don’t tell Dad.', tactic:'secrecy', why:'One more person in the room and the story falls apart.'},
       {quote:'If this call drops, I’m calling the police.', tactic:'urgency', why:'She needs you on the line, because the moment you hang up you’ll check.'}],
-    real:['Hang up and call the person on the number you already have.', 'No answer? Try someone who’d know: a parent, a roommate, a friend.', 'Pick a family code word tonight. Something silly that’s never been posted online.']
+    real:['Hang up and call the person on the number you already have.', 'No answer? Try someone who’d know: his parents, a neighbor, a friend.', 'Pick a family code word tonight. Something silly that’s never been posted online.']
   },
   {
-    id:'game', kind:'text', title:'Game support text', legit:false,
-    from:'Skyhoard Support', number:'555-0129', context:'You’ve played Skyhoard for two years. Your rare skins came from late nights with old friends.', time:'9:26 PM',
+    id:'game', kind:'text', title:'Email support text', legit:false,
+    from:'Mailbox Support', number:'555-0129', context:'Your email holds twelve years of family photos.', time:'9:26 PM',
     start:'t1',
-    friend:{name:'Kai', via:'A game friend, saved in your contacts', lines:[{me:'Has Skyhoard support ever texted you?'}, 'no, they don’t do that. someone tried it on me last week', {me:'They’re after my account'}, 'don’t send them anything!! block them']},
+    friend:{name:'Your grandson', via:'Saved contact', lines:[{me:'Does email support ever text people?'}, 'no grandma. someone tried that on my friend', {me:'They want my account'}, 'don’t send them anything!! block them']},
     turns:{
       t1:{pressure:40, lines:[
-        'Hi! Skyhoard Player Support here. Someone just logged in to your account from a new device.',
-        'We’ve paused trading so your rare skins are safe. Stay in this chat and I’ll lift it.',
+        'Hello! Mailbox Support here. Someone just signed in to your email from a new device.',
+        'We’ve locked sharing so your photos are safe. Stay in this chat and I’ll lift it.',
         'Is this still your account?'],
         choices:[
-          {kind:'trap', text:'Reply “Prove you’re staff. What’s my username?”', next:'t2', cost:40, tactic:'proof', reply:['You’re NightOtter88. See? I’ve got your file open.'],
-            why:'Every player you’ve met can see your username. Knowing it proves they looked you up.'},
+          {kind:'trap', text:'Reply “Prove you’re staff. What’s my address?”', next:'t2', cost:40, tactic:'proof', reply:['It’s gran.rose@mail.example. See? I’ve got your file open.'],
+            why:'Anyone you’ve ever emailed has your address. Knowing it proves they looked you up.'},
           {kind:'trap', text:'Reply “What device was it?”', next:'t2', cost:40, tactic:'proof', reply:['A tablet. I can’t say more until you’re verified.'],
-            why:'If they made up the login, they can make up a tablet too. The game keeps the real list.'},
-          {kind:'verify', text:'Open the game to check my recent logins', end:'verified', check:{found:'The game lists one recent login: yours, on this phone.'}},
+            why:'If they made up the sign-in, they can make up a tablet too. Your settings keep the real list.'},
+          {kind:'verify', text:'Check my settings for recent sign-ins', end:'verified', check:{found:'Settings lists one recent sign-in: yours, on this phone.'}},
           {kind:'exit', text:'Block them', end:'exited'}]},
       t2:{pressure:70, lines:[
-        {note:'A separate text arrives from Skyhoard’s login system: “Your login code is 402 917. Never share it.”'},
+        {note:'A separate text arrives from the real login system: “Your sign-in code is 402 917. Never share it.”'},
         'You should have a code now. Send it here and I’ll lift the pause.',
-        'It runs out in 2 minutes. After that the account gets locked for good. Two years, gone.'],
+        'It runs out in 2 minutes. After that it’s locked for good. All your photos, gone.'],
         choices:[
           {kind:'comply', text:'Send the code before it runs out', end:'lost', tactic:'urgency'},
-          {kind:'trap', text:'Reply “Can I check you’re staff?”', next:'t3', cost:30, tactic:'loop', reply:['Sure, here’s the team page: skyhoard-staff.example. I’m third from the top.'],
-            why:'They picked the page, so they probably made it. Real staff would tell you to look in the game.'},
-          {kind:'verify', text:'Switch to the game and change my password', end:'verified', check:{found:'You change your password in the game. Trading was never paused.'}},
+          {kind:'trap', text:'Reply “Can I check you’re staff?”', next:'t3', cost:30, tactic:'loop', reply:['Sure, here’s the team page: mailbox-staff.example. I’m third from the top.'],
+            why:'They picked the page, so they probably made it. Real staff would tell you to look in your own settings.'},
+          {kind:'verify', text:'Change the password from my settings', end:'verified', check:{found:'You change your password in settings. Nothing was ever locked.'}},
           {kind:'exit', text:'Leave the chat and report it', end:'exited'}]},
       t3:{pressure:85, lines:[
         'And ignore the “never share it” bit. That’s for other players. I’m staff, so it’s fine :)',
-        'Tell you what, I’ll add 5,000 coins for the hassle. Just need the code.',
-        'Keep the coins between us though. It’s not a public offer.'],
+        'Tell you what, I’ll add a free year of storage for the hassle. Just need the code.',
+        'Keep the free year between us though. It’s not a public offer.'],
         choices:[
           {kind:'trap', text:'Ask to see a badge, then send the code', end:'lost', tactic:'authority',
             why:'Anyone can make a badge in five minutes. And no badge makes it OK to share a login code.'},
-          {kind:'ask', text:'Reply “Add the coins first, then”', end:'stalled'},
-          {kind:'verify', text:'Ask support through the game’s own menu', end:'verified', check:{found:'Support answers inside the game: “We never ask for login codes.”'}},
+          {kind:'ask', text:'Reply “Add the free year first”', end:'stalled'},
+          {kind:'verify', text:'Use the mailbox’s own help button', end:'verified', check:{found:'The help page says: “We never ask for your code.”'}},
           {kind:'exit', text:'Block the number and go do something else', end:'exited'}]}
     },
     ends:{
-      verified:{points:100, title:'You went in the front door', text:'Every skin is right where you left it. No pause, no new device. Whoever was texting only had your username. They needed the code to get in.'},
-      exited:{points:80, title:'Blocked', text:'They can’t get in without the code. If a login code ever turns up that you didn’t ask for, change your password in the game too.'},
-      stalled:{points:50, title:'No coins, obviously', text:'They send a sad face and vanish. Nothing lost, but you were one tired evening away from sending it.'},
-      lost:{points:0, title:'You handed over the key', text:'They were on the login page, waiting for that code. Two years of progress is gone in minutes. Real support may be able to restore the account, so contact them from the game.'}
+      verified:{points:100, title:'You went in the front door', text:'Every photo is right where you left it. No lock, no new device. Whoever was texting only had your address. They needed the code to get in.'},
+      exited:{points:80, title:'Blocked', text:'They can’t get in without the code. If a login code ever turns up that you didn’t ask for, change your password too.'},
+      stalled:{points:50, title:'No free year, obviously', text:'They send a sad face and vanish. Nothing lost, but you were one tired evening away from sending the code.'},
+      lost:{points:0, title:'You handed over the key', text:'They were on the login page, waiting for that code. Years of photos and messages are theirs. Use your email’s account recovery page right away.'}
     },
-    plain:['Hi! Skyhoard Player Support here.', 'Is this still your account?'],
+    plain:['Hello! Mailbox Support here.', 'Is this still your account?'],
     flags:[
-      {quote:'We’ve paused trading so your rare skins are safe.', tactic:'panic', why:'They start with the thing you’d hate to lose, then keep you in their chat instead of the game.'},
+      {quote:'We’ve locked sharing so your photos are safe.', tactic:'panic', why:'They start with the thing you’d hate to lose, then keep you in their chat instead of the game.'},
       {quote:'Send it here and I’ll lift the pause.', tactic:'authority', why:'The code is the last lock on your account. Real support never needs it.'},
       {quote:'It runs out in 2 minutes.', tactic:'urgency', why:'True, actually. Login codes do expire, which is why they’re the ones in a hurry.'},
-      {quote:'I’ll add 5,000 coins for the hassle.', tactic:'toogood', why:'Pressure didn’t work, so they tried a bribe.'},
-      {quote:'Keep the coins between us though.', tactic:'secrecy', why:'Actual staff don’t do secret deals over text.'}],
-    real:['Never send a login code to anyone, whoever they say they are.', 'Open the game yourself and check your account there.', 'Turn on two-step login if you haven’t yet.']
+      {quote:'I’ll add a free year of storage for the hassle.', tactic:'toogood', why:'Pressure didn’t work, so they tried a bribe.'},
+      {quote:'Keep the free year between us though.', tactic:'secrecy', why:'Actual staff don’t do secret deals over text.'}],
+    real:['Never send a login code to anyone, whoever they say they are.', 'Open your email yourself and check there.', 'Turn on two-step login if you haven’t yet.']
   },
   {
-    id:'award', kind:'call', title:'Scholarship call', legit:true,
-    from:'Unknown caller', number:'555-0104', context:'You entered a short film contest online in September. You almost didn’t hit submit.',
+    id:'award', kind:'call', title:'Art contest call', legit:true,
+    from:'Unknown caller', number:'555-0104', context:'You entered a painting in an online art show in September. You almost didn’t.',
     voice:{pitch:1.15, rate:1}, start:'t1',
-    friend:{name:'Theo', via:'Your friend who played the bus driver', lines:[{me:'THEO. The bus film won.'}, 'stop. is it real??', {me:'I looked them up myself. It’s real.'}, 'i’m telling everyone i’m a movie star']},
+    friend:{name:'Jean', via:'Your friend from painting class', lines:[{me:'JEAN. My heron painting won.'}, 'stop. is it real??', {me:'I looked them up myself. It’s real.'}, 'i’m telling the whole class']},
     turns:{
       t1:{pressure:40, lines:[
-        'Hi! Did you enter the Tallow Creek short film contest? I’m Priya, from the arts fund.',
-        'So, good news. The judges picked yours. It comes with a $1,500 scholarship.',
+        'Hi! Did you enter the Tallow Creek art show? I’m Priya, from the arts fund.',
+        'So, good news. The judges picked yours. It comes with a $1,500 prize.',
         'You don’t have to say yes on the phone. We do need an answer by Friday, though.'],
         choices:[
           {kind:'trap', text:'“What’s your number? I’ll call back and check.”', next:'t2', cost:40, tactic:'loop', reply:['It’s 555-0104. You’re better off looking us up yourself, though.'],
             why:'Priya was real, but a scammer would have given you a number too. Only one you looked up yourself counts.'},
-          {kind:'ask', text:'“OK, so which film was mine?”', next:'t2', reply:['The one about the night bus driver. The judges argued over the ending for an hour.']},
+          {kind:'ask', text:'“OK, so which painting was mine?”', next:'t2', reply:['The heron at sunrise. The judges argued over the sky for an hour.']},
           {kind:'verify', text:'Say thanks, hang up and look up Tallow Creek', end:'verified', check:{found:'You find the contest site yourself. There’s a message waiting: you won.'}},
           {kind:'exit', text:'Hang up. Nobody just gives away $1,500', end:'missed', tactic:'autopilot'}]},
       t2:{pressure:60, lines:[
-        'There’s a form to fill in, and a parent has to sign it if you’re under 18.',
+        'There’s a form to fill in so we can hang your painting.',
         'If we don’t hear back, it goes to the runner-up. Sorry. That’s the board’s rule.',
         'The form’s in the account you made when you entered. I can’t take any details on this call.'],
         choices:[
@@ -849,8 +853,8 @@ const SCENARIOS = [
           {kind:'exit', text:'Hang up and report it as a scam', end:'missed', tactic:'autopilot'}]}
     },
     ends:{
-      verified:{points:100, title:'You checked, and you won', text:'The contest site has a message waiting, and the fund’s listed number puts you through to Priya. The $1,500 is yours. A room full of strangers loved your film.'},
-      missed:{points:30, title:'You hung up on $1,500', text:'Hanging up was safe. But you never looked it up, so Friday passed and the runner-up got the money. Your film really had won. Hang up, then check.'},
+      verified:{points:100, title:'You checked, and you won', text:'The contest site has a message waiting, and the fund’s listed number puts you through to Priya. The $1,500 is yours. A room full of strangers loved your heron.'},
+      missed:{points:30, title:'You hung up on $1,500', text:'Hanging up was safe. But you never looked it up, so Friday passed and the runner-up got the money. Your painting really had won. Hang up, then check.'},
       open:{points:70, title:'Good questions, one step short', text:'Priya says the email’s already in your contest inbox. You asked the right things. Now go and look, using the site you signed up on.'},
       lucky:{points:50, title:'Right answer, risky route', text:'Priya was real, so it worked out. A scammer can sound just as nice, and you’d have said yes to them too.'}
     },
@@ -861,7 +865,7 @@ const SCENARIOS = [
       {quote:'If anybody asks you for a fee, it isn’t us.', label:'No fee', why:'The scam version of this call always gets round to a “processing fee”.'},
       {quote:'Find the fund’s number yourself', label:'Happy to be checked', why:'She sends you somewhere she doesn’t control. Scammers can’t afford to.'},
       {quote:'We do need an answer by Friday', label:'A deadline, but a fair one', why:'Days, not minutes. That leaves plenty of time to look it up.'}],
-    real:['Hang up politely. A real caller won’t mind.', 'Go to the site you originally signed up on, or look up the number yourself.', 'Asked to pay to receive a prize or scholarship? It’s a scam.']
+    real:['Hang up politely. A real caller won’t mind.', 'Go to the site you originally signed up on, or look up the number yourself.', 'Asked to pay to receive a prize? It’s a scam.']
   }
 ];
 
@@ -869,7 +873,7 @@ const RANKS = [
   {min:.9,  name:'Line legend',    text:'You felt the pull and checked anyway. Somebody you love needs to learn this from you.'},
   {min:.74, name:'Sharp ear',      text:'Hard to fool. Getting into the habit of checking for yourself closes the last gap.'},
   {min:.45, name:'Quick thumb',    text:'Your instincts kick in, but sometimes late, and sometimes on the wrong caller. Checking fixes both.'},
-  {min:0,   name:'Fresh number',   text:'They got to you, and it stings. Better here than with your real rent money. Play again and hang up sooner.'}
+  {min:0,   name:'Fresh number',   text:'They got to you, and it stings. Better here than with your real savings. Play again and hang up sooner.'}
 ];
 
 /* ---------- ENGINE (no DOM, used by test.js) ---------- */
@@ -1157,7 +1161,7 @@ function startApp(){
         context, button('big', 'Open the text', () => converse(s)));
     }
     show(call ? 'dark' : 'wall', node, 'Quit');
-    progress.textContent = game.onDone ? 'On a call' : (game.replay ? 'Replay ' : '') + (game.i + 1) + ' of ' + game.order.length;
+    progress.textContent = game.onDone ? '' : (game.replay ? 'Replay ' : '') + (game.i + 1) + ' of ' + game.order.length;
     if (call) sfx.ring(); else sfx.ping();
   }
 
@@ -1452,84 +1456,82 @@ const CALLS = (() => {
     ends:Object.fromEntries(Object.entries(ends).map(([k, [points, title, text]]) => [k, {points, title, text}]))
   });
   return [
-  call('wifi', true, 'Grandma', '555-0141', 'Grandma, on the number you’ve always had for her.', 1.25,
-    ['Grandpa', 'Saved contact', 'Is Grandma ok? She’s calling about the wifi', 'She has been yelling at the router for an hour. Save us.'],
-    [[20, ['Sweetheart! The internet is broken. All of it.', 'The little box is blinking at me. I think it’s angry.'],
-       [['ask', '“What color is it blinking, Grandma?”', 't2', 'Orange. Like a warning. Like it knows.'], ['exit', 'Hang up. Could be a voice clone', 'rude'], ['verify', 'Text Grandpa first', 'checked'], ['comply', '“Did you unplug it and plug it back in?”', 't2', 'Unplug it?! While it’s angry?']]],
-     [25, ['Also, while I have you, when are you visiting?', 'I made the lemon bars.'],
-       [['comply', '“Sunday. Save me the corner piece.”', 'visit'], ['exit', '“Gotta go!” and hang up', 'rude'], ['verify', 'Ask Grandpa if the lemon bars are real', 'checked'], ['ask', '“Are there really lemon bars?”', 'visit', 'Would I lie about lemon bars?']]]],
-    {visit:[100, 'Best call of the day', 'No money, no codes, no secrets. Just Grandma. Some calls you simply enjoy.'], checked:[70, 'Careful, but it was just Grandma', 'Checking never hurts, though nobody was asking you for anything.'], rude:[20, 'You hung up on Grandma', 'She wanted help with the wifi. She will be mentioning this at Thanksgiving.']}),
-  call('pizza', true, 'Pizza driver', '555-0152', 'You ordered a pepperoni pizza 40 minutes ago. You’re starving.', .95,
-    ['Sam', 'Your roommate', 'Did you order pizza too?', 'no but if it’s here I’m eating it'],
-    [[30, ['Hey, I’ve got your pizza. Pepperoni, extra cheese?', 'I’m at a blue door with a very judgmental cat.'],
-       [['comply', '“That’s Mr. Pickles. Right house. Coming!”', 'got'], ['exit', 'Hang up. Unknown number', 'cold'], ['ask', '“How much do I owe you?”', 'got', 'Nothing, you paid in the app. Cat’s free too.'], ['verify', 'Check with Sam', 'slow']]]],
-    {got:[100, 'Hot pizza secured', 'It matched your order and asked for nothing extra. That’s a real one.'], slow:[60, 'Right, but lukewarm', 'Safe enough. Opening the door was the fastest check of all.'], cold:[10, 'The pizza left', 'It was your order. Not every unknown number is a villain.']}),
-  call('shift', true, 'Marco (manager)', '555-0164', 'You bus tables at a cafe. You were looking forward to a day off.', .9,
-    ['Jordan', 'Coworker, saved contact', 'Is Marco really short today?', 'two people out. he’s wearing an apron. it’s bad'],
-    [[45, ['Please tell me you’re free. Two people called out.', 'It’s brunch. There are strollers everywhere.'],
-       [['comply', '“I can be there in twenty.”', 'hero'], ['ask', '“Till when?”', 't2', 'Three. I’ll owe you. I’ll even mean it.'], ['exit', 'Hang up and pretend you’re asleep', 'ghost'], ['verify', 'Text Jordan who’s there', 'checked']]],
-     [50, ['So? I’m begging. I’ve got an apron on.'],
-       [['comply', '“Fine. But I pick next weekend off.”', 'hero'], ['ask', '“Sorry, I really can’t today.”', 'honest', 'Fair. Thanks for picking up, seriously.'], ['exit', 'Hang up without a word', 'ghost'], ['verify', 'See if Jordan is drowning', 'checked']]]],
-    {hero:[100, 'Brunch hero', 'A real boss, a real favor. You negotiated like a pro.'], honest:[90, 'An honest no', 'Saying no kindly is a perfectly good answer.'], checked:[80, 'Confirmed the chaos', 'Jordan backs it up. Marco really is in an apron.'], ghost:[30, 'Ghosted your manager', 'It wasn’t a scam, just brunch. Next schedule might be rough.']}),
-  call('hoodie', true, 'Riley', '555-0175', 'Your best friend. Has had your gray hoodie since March.', 1.15,
-    ['Riley', 'Same chat, same Riley', 'u still have my hoodie', 'define your'],
-    [[25, ['Okay don’t be mad.', 'It’s about the hoodie.'],
-       [['ask', '“What did you do to my hoodie?”', 't2', 'Nothing! Much. My dog has opinions about it.'], ['exit', 'Hang up in protest', 'drama'], ['verify', 'Text Riley to prove it’s Riley', 'checked'], ['comply', '“It’s yours now, isn’t it.”', 't2', 'I mean, legally, at this point…']]],
-     [30, ['I’ll wash it and bring it Friday. With fries.'],
-       [['comply', '“Fries accepted.”', 'deal'], ['ask', '“Large fries?”', 'deal', 'Don’t push it. Okay, large.'], ['exit', 'Hang up. Make them sweat', 'drama'], ['verify', 'Get it in writing', 'checked']]]],
-    {deal:[100, 'Treaty signed', 'A friend, a hoodie, some fries. Nothing to defend against here.'], checked:[80, 'Now it’s in writing', 'Very thorough for a hoodie. Respect.'], drama:[40, 'Hoodie cold war', 'Not a scam, just Riley. The hoodie remains a hostage.']}),
-  call('dentist', true, 'Bright Smile Dental', '555-0116', 'Your cleaning is Tuesday. You definitely remember that.', 1.1,
-    ['Mom', 'Saved contact', 'Do I have the dentist Tuesday?', 'Yes. 3:15. Floss tonight and pretend.'],
-    [[20, ['Hi! Just confirming your cleaning, Tuesday at 3:15.', 'Will we see you?'],
-       [['comply', '“Yep, I’ll be there.”', 'ok'], ['ask', '“Can we make it 4?”', 'ok', 'We can do 4:00. You’re all set.'], ['exit', 'Hang up. You hate the dentist', 'fee'], ['verify', 'Ask Mom if that’s right', 'checked']]]],
-    {ok:[100, 'Smile confirmed', 'It matched something you already knew and wanted nothing sensitive.'], checked:[80, 'Mom confirms', 'Right answer. Also, floss.'], fee:[20, 'Missed appointment', 'Hanging up didn’t cancel it. The dentist remembers.']}),
-  call('warranty', false, 'Unknown caller', '555-0138', 'You don’t own a car. You ride the bus.', .8,
-    ['Dad', 'Saved contact', 'Do I have a car warranty?', 'You don’t have a car.'],
-    [[50, ['We’ve been trying to reach you about your vehicle’s extended warranty.', 'This is your final notice. Press one to speak to a specialist.'],
-       [['comply', 'Press one to see what they say', 't2', 'Wonderful. Can I get your date of birth?'], ['ask', '“Which vehicle?”', 't2', 'Your… primary vehicle. Can I get your date of birth?'], ['exit', 'Hang up and block it', 'gone'], ['verify', 'Ask Dad about your “car”', 'checked']]],
-     [70, ['I just need your birthday and a card to hold the coverage.'],
-       [['comply', 'Give a fake card to mess with them', 'listed'], ['ask', '“The bus needs a warranty?”', 'listed', 'Ma’am, sir, everything needs a warranty.'], ['exit', 'Hang up. You ride the bus', 'gone'], ['verify', 'Text Dad', 'checked']]]],
-    {gone:[100, 'Coverage declined', 'A robot, a “final notice” and a car you don’t have. Easy.'], checked:[90, 'Dad is unimpressed', 'You don’t have a car. Case closed.'], listed:[30, 'Now they know you answer', 'Playing along marks your number as live. Expect more calls.']}),
-  call('virus', false, 'PC Help Desk', '555-0183', 'You’re doing homework. Your laptop seems completely fine.', .85,
-    ['Aisha', 'Friend who fixes everyone’s laptop', 'Someone says my laptop has 400 viruses', 'lol hang up. nobody can see that by phone'],
-    [[55, ['Sir or madam, your computer is sending us errors.', 'We see four hundred viruses. Your files are in danger.'],
-       [['ask', '“Which computer?”', 't2', 'The Windows one. The one you use. Please open it.'], ['exit', 'Hang up right away', 'gone'], ['verify', 'Text Aisha', 'checked'], ['comply', '“Four HUNDRED? What do I do?”', 't2', 'Stay calm. Download our helper tool.']]],
-     [80, ['Install the helper so I can take control.', 'Do not close the laptop or you lose everything.'],
-       [['comply', 'Install it before the files vanish', 'owned'], ['ask', '“Can you name one virus?”', 'gone', 'The… big one. *click*'], ['exit', 'Close the laptop and hang up', 'gone'], ['verify', 'Send Aisha a photo of the screen', 'checked']]]],
-    {gone:[100, 'Virus-free', 'Nobody can see viruses on your laptop by phoning you.'], checked:[100, 'Tech support, the real kind', 'You asked someone you picked. That’s the move.'], owned:[0, 'They’re in', 'The “helper” let them control your laptop. Disconnect and tell an adult right away.']}),
-  call('collab', false, 'Glow Brand Team', '555-0127', 'Your last video got 900 views. Your biggest ever.', 1.3,
-    ['Nia', 'Friend who makes videos', 'A brand wants me!! but I pay shipping?', 'real brands pay YOU. run'],
-    [[45, ['OMG we are OBSESSED with your videos.', 'We want you as our ambassador. Free products, like, forever.'],
-       [['comply', '“Wait, seriously? Yes!!”', 't2', 'Yay! Just cover $12 shipping today.'], ['ask', '“Which video did you like?”', 't2', 'All of them! So iconic. Anyway, shipping.'], ['exit', 'Hang up. Too good', 'gone'], ['verify', 'Text Nia', 'checked']]],
-     [65, ['It’s twelve dollars. Spots close in ten minutes, babe.', 'Read me the card and you’re in.'],
-       [['comply', 'Pay the $12. It’s your big break', 'paid'], ['ask', '“Can you take it out of my first pay?”', 'gone', 'Um. No. *click*'], ['exit', 'Say no thanks and hang up', 'gone'], ['verify', 'Look up the brand with Nia', 'checked']]]],
-    {gone:[100, 'Not your sponsor', 'Real brands don’t charge you to promote them. Your 900 views are still yours.'], checked:[100, 'Nia saves the day', 'Flattery plus a fee plus a countdown.'], paid:[0, 'That wasn’t a brand deal', 'They have your card now. Ask an adult to call the bank and cancel it.']}),
-  call('tickets', false, 'Ticket Seller', '555-0149', 'Your favorite band is sold out. You’ve been sad for two days.', 1,
-    ['Leo', 'Friend, saved contact', 'Guy has 2 tickets if I send money first', 'did you see them?? if not it’s fake'],
-    [[60, ['I’ve got two floor seats. My cousin can’t go.', 'Eighty bucks and they’re yours, but I’ve got three people waiting.'],
-       [['ask', '“Can we meet at the venue?”', 't2', 'No time. Send it now and I’ll email them.'], ['comply', '“Don’t give them away! I’m sending it.”', 'gone_money'], ['exit', 'Hang up and stay sad but rich', 'gone'], ['verify', 'Ask Leo', 'checked']]],
-     [85, ['Last chance. Friends-and-family payment only, no refunds.'],
-       [['comply', 'Send it. Floor seats!', 'gone_money'], ['ask', '“I’ll pay through the official resale.”', 'gone', 'Uh, never mind.'], ['exit', 'Let someone else have them', 'gone'], ['verify', 'Show Leo the messages', 'checked']]]],
-    {gone:[100, 'Money kept', 'No ticket, no proof, no refund: that’s the whole trick.'], checked:[100, 'Leo talks sense', 'A friend who isn’t excited can see it clearly.'], gone_money:[0, 'No tickets came', 'He vanished with the money. Only buy where there’s buyer protection.']}),
-  call('kevin', true, 'Unknown caller', '555-0112', 'You’re eating cereal. You are not Kevin.', .9,
-    ['Mom', 'Saved contact', 'A man wants Kevin', 'Are you Kevin? No. Then finish your cereal.'],
-    [[15, ['KEVIN. Where are you? The softball game started.', 'You’re bringing the bats, Kevin!'],
-       [['ask', '“I think you’ve got the wrong number.”', 'kind', 'Oh no. Oh, I’m so sorry. KEVIN!'], ['comply', '“On my way, coach.”', 't2', 'Good man! Wait. You sound twelve.'], ['exit', 'Hang up and return to cereal', 'fine'], ['verify', 'Tell Mom you might be Kevin', 'checked']]],
-     [20, ['Kevin? Is this not Kevin?'],
-       [['ask', '“Not Kevin. Good luck out there.”', 'kind', 'Thanks, kid. We’ll need it. No bats.'], ['comply', '“Kevin would want you to win.”', 'fine', 'That’s beautiful. Who is this?'], ['exit', 'Hang up quietly', 'fine'], ['verify', 'Consult Mom', 'checked']]]],
-    {kind:[100, 'A true hero, not Kevin', 'Just a wrong number. He asked for nothing but bats.'], fine:[80, 'Kevin is still missing', 'Harmless. Somewhere a team waits.'], checked:[80, 'You are not Kevin', 'Mom has confirmed it.']}),
-  call('school', true, 'Lincoln High', '555-0191', 'It’s 6 a.m. and there’s snow outside.', 1.1,
-    ['Priya', 'Classmate, saved contact', 'SNOW DAY?? is it real', 'REAL. go back to sleep'],
-    [[20, ['This is an automated message from Lincoln High.', 'Due to weather, school is closed today. Stay warm.'],
-       [['comply', 'Go back to bed immediately', 'sleep'], ['ask', 'Replay it to be sure you heard right', 'sleep', 'School is closed today. Stay warm.'], ['exit', 'Hang up and get ready anyway', 'bus'], ['verify', 'Text Priya', 'checked']]]],
-    {sleep:[100, 'Snow day', 'It only told you news and asked for nothing.'], checked:[90, 'Joy, confirmed', 'Two sources. Sleep well.'], bus:[30, 'You waited at the bus stop', 'It was real. You and one confused bird.']}),
-  call('refund', false, 'Parcelmart Support', '555-0133', 'You bought headphones last week. They work fine.', .95,
-    ['Dad', 'Saved contact', 'Store says they refunded me $500 by mistake', 'Check the real app. Don’t send anything.'],
-    [[55, ['I’m processing your refund. Oh no. Oh no no.', 'I typed $500 instead of $50. I’m going to lose my job.'],
-       [['ask', '“Are you sure? Let me look.”', 't2', 'There’s no time, my supervisor is coming.'], ['comply', '“Don’t worry, I’ll help you fix it.”', 't2', 'You’re an angel. Buy a gift card for the difference.'], ['exit', 'Hang up', 'gone'], ['verify', 'Show Dad', 'checked']]],
-     [85, ['Please. I have two kids. Just send back $450 in gift cards.'],
-       [['comply', 'Send it. You’d hate to cost them a job', 'paid'], ['ask', '“I’ll wait for the store to reverse it.”', 'gone', 'You’re heartless! *click*'], ['exit', 'Hang up, even though he’s crying', 'gone'], ['verify', 'Open the real app with Dad', 'checked']]]],
-    {gone:[100, 'No refund rescue', 'There was never an extra $500. The sob story was the hook.'], checked:[100, 'The app says $0', 'No refund, no mistake, no kids.'], paid:[0, 'Your kindness got used', 'No money ever arrived. Gift cards can’t be taken back.']})
+  call('gravy', true, 'Your grandson', '555-0141', 'It’s Thanksgiving week. He’s on the number you’ve always had.', 1.2,
+    ['Your daughter', 'Saved contact', 'Is Leo really cooking?', 'Yes. Pray for us.'],
+    [[20, ['Grandma! It’s Leo. I’m making your gravy.', 'It looks like wallpaper paste. Help.'],
+       [['ask', '“Did you whisk the flour in slowly?”', 't2', 'Slowly? I dumped it. All of it.'], ['exit', 'Hang up. Could be a copied voice', 'rude'], ['verify', 'Text your daughter first', 'checked'], ['comply', '“Add warm broth and keep stirring.”', 't2', 'Okay. Oh! It’s moving again.']]],
+     [25, ['Also, can you come early Thursday? Mom is scaring me.'],
+       [['comply', '“I’ll be there at nine with an apron.”', 'hero'], ['ask', '“Is there pie?”', 'hero', 'There will be if you bring it.'], ['exit', '“Good luck!” and hang up', 'rude'], ['verify', 'Ask your daughter what’s going on', 'checked']]]],
+    {hero:[100, 'Gravy saved', 'No money, no codes, no secrets. Just a grandson in over his head.'], checked:[70, 'Careful, and it was Leo', 'Checking never hurts, though nobody asked you for anything.'], rude:[20, 'The gravy was lost', 'It really was Leo. He’s ordering pizza now.']}),
+  call('pharmacy', true, 'Maple Street Pharmacy', '555-0152', 'You asked for a refill on Monday.', 1.05,
+    ['Your son', 'Saved contact', 'Was that really the pharmacy?', 'You asked for a refill Monday, Mom. Yes.'],
+    [[20, ['Hi, it’s Maple Street Pharmacy. Your refill is ready.', 'Will you pick it up today?'],
+       [['comply', '“I’ll be in after lunch.”', 'ok'], ['ask', '“What do I owe?”', 'ok', 'Your usual copay, paid at the counter.'], ['exit', 'Hang up. You trust no one', 'none'], ['verify', 'Ask your son if this sounds right', 'checked']]]],
+    {ok:[100, 'All set', 'You expected it, and it asked for nothing private.'], checked:[80, 'Confirmed', 'A fine answer. Calling the pharmacy’s own number works too.'], none:[20, 'Pills still waiting', 'It was real. A call back to the pharmacy would have settled it.']}),
+  call('cat', true, 'Frank next door', '555-0164', 'Your cat, Duchess, slipped out this morning.', .85,
+    ['Jean', 'Friend on your street', 'Is Frank home today?', 'Yes, I can see him. He’s holding a cat.'],
+    [[25, ['It’s Frank. I have your cat.', 'She is in my recliner and she will not negotiate.'],
+       [['comply', '“Bribe her. I’m coming over.”', 'home'], ['ask', '“Is she all right?”', 'home', 'She’s fine. My chair is not.'], ['exit', 'Hang up. Sounds like a ransom', 'sofa'], ['verify', 'Ask Jean to peek over', 'checked']]]],
+    {home:[100, 'Duchess recovered', 'A neighbor, a cat, and nothing to pay.'], checked:[90, 'Jean confirms: cat', 'Verified by eyewitness.'], sofa:[30, 'Duchess moved in', 'It was only Frank. She has his recliner now.']}),
+  call('bingo', true, 'Unknown caller', '555-0112', 'You’re doing the crossword. Your name is not Harold.', .9,
+    ['Your daughter', 'Saved contact', 'A woman wants Harold', 'Are you Harold? No. Finish your crossword.'],
+    [[15, ['HAROLD. Bingo started ten minutes ago.', 'I am guarding your lucky chair with my purse!'],
+       [['ask', '“I think you have the wrong number.”', 'kind', 'Oh my stars. So sorry, dear. HAROLD!'], ['comply', '“Save my seat!”', 't2', 'Always! Wait. You don’t sound like Harold.'], ['exit', 'Hang up and return to 7 Across', 'fine'], ['verify', 'Tell your daughter you may be Harold', 'checked']]],
+     [20, ['Is this not Harold?'],
+       [['ask', '“No. Good luck tonight.”', 'kind', 'Thank you, sweetie. I’ll need it.'], ['comply', '“Harold would want you to win.”', 'fine', 'That’s beautiful. Who is this?'], ['exit', 'Hang up quietly', 'fine'], ['verify', 'Consult your daughter', 'checked']]]],
+    {kind:[100, 'Not Harold, still a hero', 'A plain wrong number. She asked for nothing but Harold.'], fine:[80, 'Harold is still missing', 'Harmless. Somewhere a chair waits.'], checked:[80, 'You are not Harold', 'Your daughter has confirmed it.']}),
+  call('bake', true, 'Linda (church)', '555-0175', 'The bake sale is Saturday. You may have said “maybe.”', 1.15,
+    ['Jean', 'Saved contact', 'Are we really short on pies?', 'Desperately. Linda is crying into the crust.'],
+    [[35, ['It’s Linda. We are forty pies short.', 'I wrote you down for three.'],
+       [['comply', '“Three it is. Cherry.”', 'hero'], ['ask', '“Would one be all right?”', 'honest', 'One is wonderful. Bless you.'], ['exit', 'Hang up and hide the flour', 'hide'], ['verify', 'Ask Jean how bad it is', 'checked']]]],
+    {hero:[100, 'Pie champion', 'A real friend with a real pie problem.'], honest:[90, 'An honest one pie', 'Saying what you can do is a fine answer.'], checked:[80, 'It is that bad', 'Jean confirms the pie emergency.'], hide:[30, 'Linda knows where you live', 'It wasn’t a scam, only baking.']}),
+  call('clinic', true, 'Lakeside Clinic', '555-0116', 'Your checkup is Tuesday.', 1.1,
+    ['Your son', 'Saved contact', 'Do I have a checkup Tuesday?', 'Yes, 10:15. I’m driving you.'],
+    [[20, ['Hello, this is Lakeside Clinic confirming Tuesday at 10:15.', 'Please bring your medicine list.'],
+       [['comply', '“I’ll be there.”', 'ok'], ['ask', '“Could we do 11 instead?”', 'ok', 'Eleven works. You’re all set.'], ['exit', 'Hang up. No sales calls', 'miss'], ['verify', 'Check with your son', 'checked']]]],
+    {ok:[100, 'Confirmed', 'It matched your plans and asked for no numbers.'], checked:[80, 'Your son agrees', 'Right answer, and you have a ride.'], miss:[20, 'Appointment dropped', 'It was your clinic.']}),
+  call('medicare', false, 'Medicare Card Desk', '555-0138', 'You never asked for a new card.', 1,
+    ['Your daughter', 'Saved contact', 'Do I need a new Medicare card?', 'No! Don’t give them your number.'],
+    [[50, ['Good news! Medicare is issuing new plastic cards this week.', 'I just need to confirm your current number.'],
+       [['ask', '“Why didn’t I get a letter?”', 't2', 'It’s a very new program. Very exclusive.'], ['comply', '“Let me find my card.”', 't2', 'Take your time, dear. Read me every digit.'], ['exit', 'Hang up', 'gone'], ['verify', 'Call your daughter', 'checked']]],
+     [75, ['Without it, your coverage stops Friday.', 'The number on the front, please.'],
+       [['comply', 'Read it out so you stay covered', 'taken'], ['ask', '“I’ll call Medicare myself.”', 'gone', 'No need to... *click*'], ['exit', 'Hang up on them', 'gone'], ['verify', 'Ask your daughter', 'checked']]]],
+    {gone:[100, 'Card stays in your wallet', 'Medicare doesn’t call out of the blue for your number.'], checked:[100, 'Daughter to the rescue', 'Good news, fee or no fee, then a threat: hang up.'], taken:[0, 'They have your number', 'Call 1-800-MEDICARE and tell someone you trust today.']}),
+  call('ssa', false, 'Federal Officer', '555-0183', 'You’re watering the plants.', .75,
+    ['Your son', 'Saved contact', 'Man says my Social Security is suspended', 'Hang up. That isn’t a real thing.'],
+    [[65, ['This is Officer Grant. Your Social Security number is suspended.', 'It was used in a serious crime.'],
+       [['ask', '“What crime?”', 't2', 'Many crimes. Very bad ones. Do not hang up.'], ['comply', '“Oh my goodness. What do I do?”', 't2', 'Stay calm and tell no one.'], ['exit', 'Hang up', 'gone'], ['verify', 'Text your son', 'checked']]],
+     [90, ['Move your savings to a government safe account today.', 'Or officers will be at your door.'],
+       [['comply', 'Move it before they arrive', 'lost'], ['ask', '“Send them. I’ll put coffee on.”', 'gone', 'Ma’am... sir... *click*'], ['exit', 'Hang up and breathe', 'gone'], ['verify', 'Call your son now', 'checked']]]],
+    {gone:[100, 'Nobody is coming', 'No agency moves your money to keep it safe.'], checked:[100, 'Your son shuts it down', 'Threats and secrecy are the giveaway.'], lost:[0, 'The safe account was theirs', 'Call your bank at once, then report it. Speed matters.']}),
+  call('popup', false, 'PC Help Desk', '555-0127', 'Your computer is working fine.', .85,
+    ['Your grandson', 'He fixes your computer', 'Someone says my computer has 400 viruses', 'hang up grandma. they cant see that'],
+    [[55, ['Your computer is sending us errors.', 'We see four hundred viruses. Your photos are in danger.'],
+       [['ask', '“Which computer?”', 't2', 'The main one. Please switch it on.'], ['exit', 'Hang up right away', 'gone'], ['verify', 'Text your grandson', 'checked'], ['comply', '“Four HUNDRED? Help me!”', 't2', 'Stay calm. Download our helper.']]],
+     [80, ['Install the helper so I can take control.', 'Do not turn it off or you lose everything.'],
+       [['comply', 'Install it to save the photos', 'owned'], ['ask', '“Name one virus.”', 'gone', 'The... big one. *click*'], ['exit', 'Turn it off and hang up', 'gone'], ['verify', 'Send your grandson a picture', 'checked']]]],
+    {gone:[100, 'Virus-free', 'Nobody can see viruses by phoning you.'], checked:[100, 'Real tech support: family', 'You asked someone you picked.'], owned:[0, 'They’re in your computer', 'Disconnect the internet, then get help and call your bank.']}),
+  call('prize', false, 'Prize Office', '555-0149', 'You haven’t entered a sweepstakes in years.', 1.3,
+    ['Jean', 'Saved contact', 'I won a car!! I just pay the tax first?', 'Real prizes don’t charge you. Hang up.'],
+    [[45, ['Congratulations! You’ve won two million dollars and a car!', 'What color would you like?'],
+       [['ask', '“What contest was this?”', 't2', 'The big one! You’re so lucky.'], ['comply', '“Red, please!”', 't2', 'Gorgeous. Now just a tiny processing fee.'], ['exit', 'Hang up. Too good', 'gone'], ['verify', 'Call Jean', 'checked']]],
+     [65, ['Send $350 in gift cards today and the car is yours.', 'Keep it secret until the cameras come.'],
+       [['comply', 'Buy the cards. It’s a red car!', 'paid'], ['ask', '“Take it out of my winnings.”', 'gone', 'We can’t do... *click*'], ['exit', 'Say no thank you and hang up', 'gone'], ['verify', 'Ask Jean', 'checked']]]],
+    {gone:[100, 'Kept your $350', 'A prize that costs money isn’t a prize.'], checked:[100, 'Jean saves the day', 'Fee, gift cards and secrecy.'], paid:[0, 'No car came', 'Call the gift card company right away. Sometimes money can be frozen.']}),
+  call('power', false, 'Power Company', '555-0133', 'Your power bill is paid automatically.', .95,
+    ['Your daughter', 'Saved contact', 'Is our power bill overdue?', 'It’s on autopay. Check the bill.'],
+    [[70, ['Your power will be shut off in thirty minutes.', 'You have an unpaid balance of $289.'],
+       [['ask', '“I’m on autopay.”', 't2', 'The autopay failed. Clock is ticking.'], ['comply', '“Please don’t! How do I pay?”', 't2', 'Go buy a prepaid card. Stay on the line.'], ['exit', 'Hang up and find your bill', 'gone'], ['verify', 'Call your daughter', 'checked']]],
+     [90, ['Twenty minutes. Read me the card numbers.'],
+       [['comply', 'Read them before the lights go out', 'paid'], ['ask', '“I’ll call the number on my bill.”', 'gone', 'That will be too late... *click*'], ['exit', 'Hang up', 'gone'], ['verify', 'Check with your daughter', 'checked']]]],
+    {gone:[100, 'Lights still on', 'The number on your bill is the one to trust.'], checked:[100, 'Autopay was fine', 'A deadline in minutes is there to rush you.'], paid:[0, 'The card is empty', 'Call the card company now and report it.']}),
+  call('warranty', false, 'Unknown caller', '555-0191', 'You sold your car last spring.', .8,
+    ['Your son', 'Saved contact', 'Do I need a car warranty?', 'You don’t have a car.'],
+    [[40, ['We’ve been trying to reach you about your car’s extended warranty.', 'This is your final notice.'],
+       [['comply', 'Press 1 to hear them out', 't2', 'Wonderful. Your date of birth?'], ['ask', '“Which car?”', 't2', 'Your... main car. Date of birth?'], ['exit', 'Hang up and block it', 'gone'], ['verify', 'Ask your son about your “car”', 'checked']]],
+     [60, ['I just need your birthday and a card to hold the coverage.'],
+       [['comply', 'Give a fake one to tease them', 'listed'], ['ask', '“Does my walker need one?”', 'listed', 'Everything needs coverage.'], ['exit', 'Hang up', 'gone'], ['verify', 'Text your son', 'checked']]]],
+    {gone:[100, 'Coverage declined', 'A “final notice” for a car you don’t have. Easy.'], checked:[90, 'Your son is unimpressed', 'Case closed.'], listed:[30, 'Now they know you answer', 'Playing along marks your number as live.']})
   ];
 })();
 if (typeof module !== 'undefined') module.exports = CALLS;
@@ -1540,84 +1542,72 @@ if (typeof module !== 'undefined') module.exports = CALLS;
 'use strict';
 /* Each row: level, theme, channel, from, what you know (or 0), text, tactic (0 = the message is real), tell (copied exactly from text), why */
 const CARDS = [
-  [1,'delivery','text','(202) 555-0143',0,'Your parcel is on hold. Pay the $1.99 redelivery fee in the next hour or it goes back: parcel-fix.example','small','$1.99 redelivery fee','The $1.99 is bait. They want your card number.'],
-  [1,'gov','call','Officer Brandt, Tax Office',0,'There’s a warrant out in your name. Pay in gift cards today and I can make it disappear.','authority','gift cards','No government office takes gift cards.'],
-  [1,'money','text','Winner Desk','You haven’t entered any contests.','Congratulations! Your number was picked for a $1,000 grocery card. Claim it before midnight: prize-desk.example','toogood','Your number was picked','You can’t win a contest you never entered.'],
-  [1,'family','text','(303) 555-0172',0,'Hi Mom, I dropped my phone in the sink. This is my new number. Can you send $480 for rent? I’ll explain later','panic','This is my new number','New number plus money. Ring the old number first.'],
-  [1,'account','email','security@acc0unt-help.example',0,'We locked your account. Confirm your password within 24 hours or all your photos will be deleted.','urgency','Confirm your password','The countdown is there so you don’t stop and think.'],
-  [1,'account','text','(415) 555-0126','A sign-in code just landed on your phone.','Hey, I typed your number in by mistake. Can you send me the 6-digit code you just got?','code','send me the 6-digit code','That code opens your account, not theirs.'],
-  [1,'bank','text','(617) 555-0109',0,'Unusual payment of $912.40. Not you? Call our fraud team on 555-0118 straight away.','loop','Call our fraud team on 555-0118','Their number leads back to them. Use the one on your card.'],
-  [1,'friend','text','Captain Rick','You’ve never met him in person.','I can’t video chat from the oil rig, darling. Please keep this between us, but I need $200 to get home.','secrecy','keep this between us','A friend would spot this in seconds. That’s why it’s a secret.'],
-  [1,'family','text','Mom','Same chat you’ve used for years.','Call me when you can. It’s not an emergency, I just can’t get the TV off the shouting channel again.',0,'not an emergency','Her usual chat, no rush, no money. Just Mom and the TV.'],
-  [1,'account','text','Mailbox','You just tapped Sign in on your email.','Your sign-in code is 204 611. Don’t share it with anyone, including us.',0,'Don’t share it with anyone','You asked for it, and it tells you to keep it to yourself.'],
-  [1,'delivery','text','Lamp & Co','You ordered a lamp last week.','Your lamp arrives today between 2 and 4. Nothing to pay, and you don’t need to be home.',0,'Nothing to pay','You ordered it, and it asks you for nothing.'],
-  [1,'family','text','Priya',0,'I’m outside and it’s FREEZING. Let me in right now or I’m eating all of your fries',0,'I’m outside','Bossy, but you can check by opening the door.'],
-  [1,'school','call','Lincoln High office',0,'Practice is cancelled today because of the storm. Please pick your son up at three, at the usual door.',0,'at the usual door','Short notice, but it’s the normal place and nobody wants money.'],
-  [1,'work','text','Dana (boss)',0,'URGENT!! Who took my yogurt. This is not a drill. I want a name on my desk by noon',0,'Who took my yogurt','Urgent, yes. But nobody’s after your money. Give back the yogurt.'],
+  [1,'delivery','text','(202) 555-0143',0,'Parcel held. Pay the $1.99 redelivery fee: parcel-fix.example','small','$1.99 redelivery fee','The $1.99 is bait. They want your card number.'],
+  [1,'gov','call','Officer Brandt',0,'You missed jury duty and there’s a warrant. Pay in gift cards today and I can make it go away.','authority','gift cards','No court takes gift cards. Ever.'],
+  [1,'money','text','Prize Office','You haven’t entered any contests.','You won $25,000! Just cover a $199 release fee.','toogood','You won $25,000','Real prizes never charge you to collect them.'],
+  [1,'family','text','(303) 555-0172',0,'Hi Grandma, I dropped my phone in the lake. This is my new number. Can you send $480? I’ll explain later','panic','This is my new number','New number plus money. Ring the old number first.'],
+  [1,'account','email','security@acc0unt-help.example',0,'We locked your email. Confirm your password within 24 hours or all your family photos will be deleted.','urgency','Confirm your password','The countdown is there so you don’t stop and think.'],
+  [1,'account','text','(415) 555-0126','A sign-in code just landed on your phone.','Hello dear, I typed your number in by mistake. Can you send me the 6-digit code you just got?','code','send me the 6-digit code','That code opens your account, not theirs.'],
+  [1,'bank','text','(617) 555-0109',0,'$912.40 spent. Not you? Call our fraud team on 555-0118 now.','loop','Call our fraud team on 555-0118','Their number leads back to them. Use the one on your card.'],
+  [1,'friend','text','Captain Rick','You’ve never met him in person.','I can’t video chat from the oil rig, darling. Please keep this between us, but I need $200 to get home.','secrecy','keep this between us','Love that must stay secret and needs money is a script.'],
+  [1,'family','text','Your daughter','Same chat you’ve used for years.','Call me when you can, Mom. Not an emergency at all, I just need your pot roast recipe before I ruin dinner',0,'Not an emergency','Her usual chat, no rush, no money. Just pot roast.'],
+  [1,'account','text','Mailbox','You just tapped Sign in on your email.','Your sign-in code is 204 611. Don’t share it with anyone, including us. Ignore this if you didn’t ask.',0,'Don’t share it with anyone','You asked for it, and it tells you to keep it to yourself.'],
+  [1,'delivery','text','Bloom Seed Co','You ordered tulip bulbs.','Good news, your tulip bulbs arrive today between two and four. Nothing to pay, and you don’t need to be home.',0,'Nothing to pay','You ordered it, and it asks you for nothing.'],
+  [1,'family','text','Grandson Leo',0,'GRANDMA how do you make the gravy. Everyone is watching me. This is an emergency',0,'how do you make the gravy','A gravy emergency. No money, no links.'],
+  [1,'friend','text','Bev (bridge club)',0,'Harold is cheating at cards again. I have PROOF. Call me now!!',0,'cheating at cards','Urgent gossip from a saved friend. Enjoy it.'],
+  [1,'friend','call','Frank next door',0,'Your tomatoes are taking over my fence! Come get them now or I’m making salsa.',0,'taking over my fence','You can check this one by looking out the window.'],
+  [1,'family','text','Your son',0,'Mom. You replied-all to the whole neighborhood again. With a photo of your foot.',0,'replied-all','Mortifying, but harmless. Delete the foot.'],
+  [1,'health','call','Maple Street Pharmacy','You dropped off a refill on Monday.','Hello, your prescription is ready for pickup at the back counter. We’re open until seven, so no need to hurry.',0,'ready for pickup','Expected, and it asks for nothing but a visit.'],
+  [1,'health','text','Dr. Patel’s office','You booked a checkup last month.','Reminder: checkup Tuesday at 10:15. Reply C to confirm. Please bring your medicine list.',0,'Reply C to confirm','It matches your booking and wants nothing private.'],
+  [1,'shop','text','Library','You’ve had that mystery since June.','Friendly note: your mystery is overdue. Drop it at the front desk. The fine is $2, pay when you come in.',0,'pay when you come in','Real debt, real desk, no link.'],
 
   [2,'bank','call','Your bank',0,'I’m with the fraud team. To keep your savings safe, move them to a new account while I stay with you.','authority','move them to a new account','Banks never ask that. The name on your screen can be faked.'],
-  [2,'family','call','Unknown',0,'Grandma, it’s me. I crashed the car and I’m at the police station. I need bail. Please don’t tell Dad.','secrecy','Please don’t tell Dad','Dad could tell you it’s not true. Ring him.'],
-  [2,'delivery','text','(646) 555-0131','You aren’t waiting for a package.','Your package needs an address check. Reply Y, then open the link to keep it moving: track-my-box.example','loop','Reply Y, then open the link','Their link, their rules. Look in the store’s own app.'],
-  [2,'shop','text','Buyer','You’re selling a bike online.','I’ll take it! Oh no, I’ve paid you $150 too much for the courier. Could you send the difference back?','toogood','send the difference back','Their payment is fake and will vanish. Yours won’t come back.'],
+  [2,'family','call','Unknown',0,'Grandma, it’s me. I crashed the car and I’m at the police station. I need bail. Please don’t tell Dad.','secrecy','Please don’t tell Dad','Ring his dad, or ring your grandson’s own number.'],
+  [2,'delivery','text','(646) 555-0131','You aren’t waiting for a package.','Reply Y, then open the link: track-my-box.example','loop','Reply Y, then open the link','Their link, their rules. Look in the store’s own app.'],
+  [2,'shop','text','Buyer','You’re selling an old sewing machine.','I’ll take it! Oh no, I’ve paid you $150 too much for the courier. Could you send the difference back?','toogood','send the difference back','Their payment is fake and will vanish. Yours won’t return.'],
   [2,'account','call','Your phone company',0,'We’re upgrading your plan for free. I’ve sent a code to prove it’s you. Could you read it out for me?','code','read it out for me','Read that code out and they can take over your number.'],
-  [2,'friend','text','(718) 555-0155',0,'Laura, are we still on for tennis on Saturday? Oh, sorry, wrong number! You seem kind, though. I’m Mia.','friend','You seem kind, though','The wrong number is the opening move. The money talk comes later.'],
-  [2,'money','email','keys@sunny-flats.example','You’re looking for an apartment.','So many people want this place. Send the deposit tonight and I’ll mail you the keys. I’m abroad right now.','urgency','Send the deposit tonight','Never pay for a home nobody will show you.'],
-  [2,'gov','text','Toll Desk','You haven’t driven in weeks.','You have an unpaid toll of $6.35. Settle it today to avoid a $50 late fee: toll-desk.example','small','unpaid toll of $6.35','Small enough to pay without thinking. That’s the trick.'],
-  [2,'work','text','Your CEO','The CEO has never texted you.','Are you free? I’m stuck in a meeting. Buy five $100 gift cards for a client and text me the numbers.','authority','text me the numbers','Gift card numbers are cash. Ask your boss out loud.'],
-  [2,'account','email','nobody@dark-mail.example',0,'I recorded you through your camera. Pay $900 in two days or your friends all see it. Don’t tell the police.','panic','or your friends all see it','It’s a mass email and there’s no video. Tell someone. Don’t pay.'],
-  [2,'bank','text','Your bank','You’re buying a sofa. The card machine just said no.','Did you try to spend $1,240.00 at Sofa Barn? Reply YES or NO. We’ll never ask for your PIN.',0,'Reply YES or NO','It fits the moment and only needs a yes or no.'],
-  [2,'gov','text','City Water',0,'URGENT: the water goes off on Elm Street in one hour. Fill a jug now. Updates are on the city website.',0,'Updates are on the city website','Real urgency gives you a place to look it up yourself.'],
-  [2,'family','text','Dad',0,'At the ER with Nana. She’s OK, it’s a sprain. Don’t panic. Can you go over and feed Biscuit?',0,'feed Biscuit','Dad’s own chat, and he knows the dog. The favor is just dog food.'],
-  [2,'delivery','call','(312) 555-0188','Your new fridge is due this morning.','Hi, I’m at your gate with the fridge, but it’s locked and I can’t park here. Can you let me in now?',0,'at your gate with the fridge','Unknown number, but you can see the fridge from your window.'],
-  [2,'health','text','Corner Pharmacy',0,'Your prescription is ready. You owe $12. Pay at the counter when you pick it up, any time before Friday.',0,'Pay at the counter','You pay in person, at a place you already know.'],
-  [2,'account','email','no-reply@mailbox.example','You changed your password a minute ago.','Your password was just changed. If this wasn’t you, open the app and lock your account right away.',0,'open the app','You did it, and it sends you to the app, not to a link.'],
-  [2,'work','text','Dana (boss)',0,'Client moved the deadline to 5 today!! I need the slides right now. Just drop them in our shared folder',0,'in our shared folder','Stressful, but it’s normal work in the normal place.'],
-  [2,'school','call','School nurse',0,'Your daughter has a fever of 102 and she’s crying for you. Please come to my office as soon as you can.',0,'come to my office','Scary, but they want you there in person. No money, no secrets.'],
+  [2,'friend','text','(718) 555-0155',0,'Dorothy, are we still on for lunch Friday? Oh, sorry, wrong number! You seem kind, though. I’m Richard.','friend','You seem kind, though','The wrong number is the opening move. Money talk comes later.'],
+  [2,'gov','call','Benefits Office',0,'Your Social Security number has been suspended for crimes. Press 1 now or officers will visit.','panic','Press 1 now','Numbers don’t get suspended. Hang up.'],
+  [2,'health','call','Medicare Card Desk','You never asked for a new card.','Medicare is sending new plastic cards. I just need your current number to activate yours.','authority','your current number','Medicare doesn’t ring out of the blue for your number.'],
+  [2,'gov','text','Toll Desk','You haven’t driven in weeks.','You have an unpaid toll of $6.35: toll-desk.example','small','unpaid toll of $6.35','Small enough to pay without thinking. That’s the trick.'],
+  [2,'money','call','Power Company',0,'Your electricity will be cut off in 30 minutes unless you pay now with a prepaid card.','urgency','in 30 minutes','Hang up and call the number on your bill.'],
+  [2,'account','email','nobody@dark-mail.example',0,'I recorded you. Pay $900 or your family sees it all.','panic','or your family sees it all','It’s a mass email and there’s no video. Tell someone.'],
+  [2,'account','text','PC Alert','A loud warning froze your tablet.','VIRUS DETECTED! Do not close this page. Call Support at 555-0164 to save your files.','loop','Call Support at 555-0164','Real warnings don’t give you a phone number to ring.'],
+  [2,'money','text','Heartland Relief','A storm was on the news.','Please, families have nothing tonight. Send gift cards now, and God bless you.','panic','Send gift cards now','Give through a charity you look up yourself.'],
+  [2,'bank','text','Your bank','You’re buying a recliner. The card just declined.','Did you try to spend $640.00 at Comfy Chairs? Reply YES or NO. We’ll never ask for your PIN.',0,'Reply YES or NO','It fits the moment and only needs a yes or no.'],
+  [2,'gov','text','City Water',0,'URGENT: water goes off on Elm Street in one hour. Fill a kettle now. Updates are on the city website.',0,'Updates are on the city website','Real urgency gives you a place to look it up yourself.'],
+  [2,'family','text','Your daughter',0,'At urgent care with Sam. Just a sprain, don’t panic. Can you feed Biscuit tonight?',0,'feed Biscuit','Her own chat, and she knows the dog. Just dog food.'],
+  [2,'delivery','call','(312) 555-0188','Your new recliner is due this morning.','Hi, I’m out front with your new recliner but the gate is latched. Can you come and let me in when you’re ready?',0,'out front with your new','Unknown number, but you can see the truck from the window.'],
+  [2,'friend','text','Marge',0,'Lost all my money at bingo. $12. I’m devastated. Lunch is on you',0,'Lost all my money at bingo','A tragedy, not a scam. Buy her a sandwich.'],
+  [2,'work','text','Garden Club',0,'The zucchini has gotten out of hand. Each member MUST take six. No excuses. Meeting Thursday.',0,'Each member MUST take six','Bossy, but all it wants is your fridge space.'],
+  [2,'family','call','Your sister',0,'It’s your turn to host Thanksgiving. Don’t argue. I have it written down from 1998.',0,'your turn to host','Her number, her grudge, no money. Sorry.'],
+  [2,'health','call','Lakeside Clinic','You had blood work last week.','Your results are in and there’s no rush at all. Please call the front desk whenever you get a chance this week.',0,'no rush','Expected, calm, and you ring a desk you know.'],
+  [2,'shop','email','receipts@garden-barn.example','You bought a hose yesterday.','Receipt: $24.50 for one garden hose. Returns accepted in store within 30 days.',0,'Returns accepted in store','Matches what you bought and asks for nothing.'],
+  [2,'account','text','Photo Album','Your grandson just set up your new tablet.','New sign-in on a tablet near you. If this was you, there’s nothing to do.',0,'there’s nothing to do','Fits what just happened, with no link to tap.'],
+  [2,'money','text','Your son',0,'I owe you $20 for the pizza. It’s in the cookie jar. Don’t spend it all at once',0,'in the cookie jar','Money coming to you, in a jar you can check.'],
 
-  [3,'bank','call','Your bank',0,'There’s no rush at all. If you’re unsure, dial the number on your card. I’ll stay on the line while you do.','loop','I’ll stay on the line','If they never hang up, your “new” call can still be them.'],
-  [3,'family','call','Mom','It’s her voice. But she’s asleep upstairs.','Honey, it’s me. I lost my purse and a nice man is helping. Can you send the money to his account?','panic','to his account','Voices and caller ID can both be copied. Go and wake her up.'],
-  [3,'work','email','dana@harborl1ne.example','You work at harborline.example.','Hi! One of our suppliers has changed banks. Please use the new details this month. Thanks!','authority','use the new details','Look at the sender: a 1 where the i should be. Ring the supplier.'],
-  [3,'friend','text','Mia','You’ve chatted for a month. You’ve never met.','No pressure at all, but my uncle showed me how he trades. Start with $50. Take it out whenever.','friend','Start with $50','The first $50 does come back. That’s how they get the next $5,000.'],
-  [3,'work','email','talent@brightdesk.example',0,'We loved your résumé, and the job is yours! We’ll mail a check for your laptop. Just forward what’s left over.','toogood','forward what’s left over','The check bounces after you’ve sent on real money.'],
-  [3,'account','text','Mailbox','You haven’t tried to sign in anywhere.','Your sign-in code is 718 402. If you didn’t ask for it, reply with the code to cancel.','code','reply with the code','Codes only go into the app. Sending one back lets them in.'],
-  [3,'delivery','text','City Parcel',0,'Good news, your parcel is safe with us! Please confirm your date of birth so a neighbor can take it in.','small','confirm your date of birth','No neighbor needs your birthday. Identity thieves do.'],
-  [3,'money','call','Fund Recovery','You lost money to a scam last month.','I’m so sorry that happened to you. We’ve found your money. There’s only a small release fee to get it back.','small','small release fee','Scammers sell lists of victims. Honest help doesn’t charge first.'],
-  [3,'friend','text','Daniel','You met online five weeks ago.','Talking to you is the best part of my day. My family wouldn’t understand us yet. Can we stay a secret?','secrecy','stay a secret','It sounds sweet. It cuts you off from people who’d worry.'],
-  [3,'friend','text','Daniel',0,'I booked a flight to see you!! The visa desk wants $320 first. I hate asking. I’ll pay you back at the airport.','friend','I hate asking','There’s always one more fee, and there’s never a flight.'],
-  [3,'bank','call','Your bank',0,'We’ve blocked your card after two strange payments. Please hang up and call the number on the back of it.',0,'hang up and call the number on the back','They want you to hang up and use your own number. Good sign.'],
-  [3,'gov','email','notices@taxoffice.example',0,'You have a new letter about money you owe. Sign in the way you normally do to read it. We never send links.',0,'the way you normally do','Scary subject, safe route: you find your own way in.'],
-  [3,'family','text','(503) 555-0190','At breakfast, Zoe told you her phone had died.','It’s Zoe on Kim’s phone, mine’s still dead. Can you get me at 6? Same spot as Tuesday',0,'Same spot as Tuesday','She told you in person, and only she’d know about Tuesday.'],
-  [3,'account','email','alerts@mailbox.example','You just landed in Oslo.','New sign-in from Oslo. If this wasn’t you, someone has your password. Change it in your settings now.',0,'in your settings','You’re in Oslo. And settings is a place you find yourself.'],
-  [3,'work','email','payroll@harborline.example','You work at harborline.example.','Your timesheet is missing and payroll closes at noon. Add it in the usual system or you’ll be paid late.',0,'in the usual system','Right address, usual system. Now go and do your timesheet.'],
-  [3,'friend','text','Leo',0,'You owe me $23 for the pizza!! Pay me tonight or I’m telling everyone you cried at the penguin movie',0,'you cried at the penguin movie','Money and threats, but only Leo was there for the penguins.'],
-  [3,'delivery','text','Boot Barn','The store warned you about import tax.','$18 import tax is due on your boots. You can pay in our app, or give the driver cash.',0,'give the driver cash','You knew it was coming, and you can pay when the boots arrive.'],
-  [3,'bank','text','Your bank','You’re paying a bill in your bank’s app.','Your code is 551 290. Only type it into the app. If someone asks you to read it out, hang up.',0,'Only type it into the app','You started this, and it warns you never to say the code.'],
-  [1,'friend','text','Jess',0,'i’m at the store. do we need milk or did you finish it again. be honest',0,'did you finish it again','Only your roommate knows your milk crimes.'],
-  [1,'family','text','Grandpa',0,'HOW DO I MAKE THE LETTERS SMALLER. THANK YOU. LOVE GRANDPA',0,'LOVE GRANDPA','All caps, signed like a letter. That’s Grandpa.'],
-  [1,'friend','text','Group chat',0,'who took the last slice and left the empty box in the fridge. this is a safe space. (it is not)',0,'the last slice','Drama, yes. A scam, no.'],
-  [1,'money','text','Star Reader','You never signed up for this.','The stars say money is coming! Unlock your lucky numbers for $4.99 today: star-luck.example','toogood','money is coming','The only money moving is yours.'],
-  [1,'account','text','Video App','You haven’t posted anything new.','Your video will be DELETED for breaking rules. Log in here in 10 minutes to appeal: clip-appeal.example','urgency','in 10 minutes','A rushed “appeal” page is built to take your login.'],
-  [1,'gov','call','Recorded voice',0,'Your benefits ID has been suspended for crimes. Press 1 now or officers will be sent to your door.','panic','officers will be sent','Robots don’t send police. Hang up.'],
-  [1,'shop','text','Pet Parlor','Your dog is getting a haircut today.','Biscuit is all done and looks ridiculous. Pick up whenever you’re ready!',0,'looks ridiculous','Expected, and it asks only that you fetch your dog.'],
-  [2,'friend','text','(929) 555-0161',0,'OMG is this you in this video?? I can’t believe you did that. See it here: clip-view.example','panic','is this you in this video','Curiosity is the hook. The link wants your password.'],
-  [2,'shop','text','Game Trader','You’re trading a rare item in a game.','Trade looks good! My friend the admin just needs your login to verify the item is real.','authority','needs your login','No admin ever needs your login.'],
-  [2,'money','text','(470) 555-0118','You’re looking for a summer job.','Earn $300 a day liking videos from your bed! Just pay a $25 starter fee to unlock tasks.','toogood','pay a $25 starter fee','Jobs pay you. They never charge you to start.'],
-  [2,'school','email','aid@grant-office.example','You’re applying for scholarships.','You’ve been pre-selected for a $5,000 grant. A $49 processing fee holds your place.','small','$49 processing fee','Real scholarships don’t charge to give you money.'],
-  [2,'family','text','(281) 555-0174','Your sister’s number is saved. This isn’t it.','it’s ur sis, using a friends phone. can u buy me a $50 game card n send a pic? dont tell mom','secrecy','dont tell mom','Gift card plus secrecy. Call her real number.'],
-  [2,'account','text','(332) 555-0103','You’re selling a couch online.','Is the couch still there? I’m sending a code to make sure you’re human. Read it back to me.','code','Read it back to me','That code makes an account in your name.'],
-  [2,'account','email','billing@stream-help.example',0,'Your streaming plan failed to renew! Update your card in the next hour to keep your shows.','urgency','in the next hour','Open the app yourself. Don’t follow the email.'],
-  [2,'family','text','Mom',0,'why is there a traffic cone in the garage. who do I talk to about the cone',0,'about the cone','Your mom. Your cone. Explain yourself.'],
-  [2,'school','text','Coach Lee',0,'Practice moved to 6 AM tomorrow. Yes, AM. Complaints can be filed by running extra laps',0,'Yes, AM','Painful, but real. No link, no money.'],
-  [2,'shop','text','Library','You’ve had that book since June.','Your book is 41 days overdue. Return it to the front desk. The fine is $2, pay when you come in.',0,'pay when you come in','Real debt, real desk, no link.'],
-  [2,'work','text','Dana (boss)',0,'Schedule’s up on the break room wall. You’ve got Saturday. I’m sorry. I’m not that sorry',0,'break room wall','Bad news, but you can walk over and look.'],
-  [3,'friend','text','Jess',0,'hey i got locked out of my account, can you send me the code that just went to you? so weird lol','code','send me the code','Jess’s account may be taken. Call her first.'],
-  [3,'account','email','team@c1ip-app.example','You make short videos.','Hi creator! You’re eligible for a verified badge. Sign in through our partner page to claim it.','toogood','Sign in through our partner page','A 1 posing as an l, and a login page that isn’t theirs.'],
-  [3,'money','text','Sam','You’ve chatted online for two weeks, never met.','no rush fr. but i turned $20 into $400 on this app. want my link? only if you want','friend','want my link','Relaxed and friendly is still a pitch.'],
+  [3,'money','text','Victoria','You met online a month ago. Never in person.','No rush at all, sweetheart, but I turned $500 into $4,000. Want me to show you how?','friend','Want me to show you how','Gentle and patient is still a pitch.'],
+  [3,'money','call','Gold Secure',0,'Your account is compromised. Turn your savings into gold and our courier will collect it for safety.','authority','our courier will collect it','No agency ever collects cash or gold at your door.'],
+  [3,'bank','call','Bank Security',0,'Don’t tell the teller why you’re withdrawing. We think someone at your branch is involved.','secrecy','Don’t tell the teller','The teller is the one who’d stop it.'],
+  [3,'family','call','Your grandson’s voice','He’s on a flight until eight.','Grandpa, quick, I need the bank password. They’re closing the account tonight.','panic','I need the bank password','Voices can be copied. Call him when he lands.'],
+  [3,'account','text','(470) 555-0103','You’re selling a lawn chair online.','Is it still available? I’m sending a code to check you’re a real person. Read it back to me.','code','Read it back to me','That code makes an account in your name.'],
+  [3,'account','email','refunds@pc-care.example',0,'Your $399 computer plan renewed. To cancel, call us and let our agent connect to your screen.','loop','call us and let our agent connect','There’s no plan. The call hands them your computer.'],
+  [3,'gov','email','claims@tax-desk.example',0,'Good news: a $612 refund is waiting. Enter your bank details to receive it.','toogood','Enter your bank details','Tax offices don’t email links to hand out refunds.'],
   [3,'gov','text','Parking Office',0,'A photo of your car is attached to your ticket. View and settle it at cityparking-pay.example','loop','View and settle it at','Look up the city’s own site. Never theirs.'],
-  [3,'family','call','Dad','His number. His voice. He’s on a flight until 8.','Kiddo, quick, I need the bank password. I’m locked out and they’re closing the account tonight.','panic','I need the bank password','He’s in the air. Voices can be cloned.'],
-  [3,'delivery','call','City Parcel','You’re expecting a signature delivery.','I’m out front and need a signature. No fees, just come to the door with your name ready.',0,'No fees','Expected, free, and you can look outside.'],
-  [3,'school','email','registrar@harborline.example','You go to Harborline High.','Reminder: transcript requests close Friday. Use the form in your student account, as usual.',0,'in your student account','A normal deadline through your own login.'],
-  [3,'account','text','Game Shop','You just bought a game on your console.','Receipt: $19.99 for Sky Racers. Questions? Check your purchase history on your console.',0,'purchase history on your console','Matches what you did and points somewhere you control.']
+  [3,'health','call','Senior Health Line',0,'You qualify for a free back brace. No cost at all. I just need your Medicare number.','small','your Medicare number','“Free” gear is a way to bill Medicare in your name.'],
+  [3,'friend','text','Jean',0,'it’s Jean. I’m stuck overseas and lost my wallet. could you wire $300? please don’t call, phone’s broken','secrecy','please don’t call','Her account may be taken. Call her anyway.'],
+  [3,'money','email','desk@estate-law.example',0,'A cousin left you $1.2 million. A small filing fee frees it.','small','A small filing fee','The fee is the whole scam. There’s no cousin.'],
+  [3,'shop','text','Pet Finder','Your cat is missing. You posted flyers.','I found your cat! Text me the code I just sent so I know you’re the real owner.','code','Text me the code','Ask for a photo. Never hand over a code.'],
+  [3,'bank','text','(737) 555-0191',0,'Card 4471 is frozen. Restore access before 5 PM by confirming your details: bank-unlock.example','urgency','before 5 PM','Ring the number on your card instead.'],
+  [3,'friend','text','Robert','Three weeks of lovely chats. You’ve never met.','My daughter needs surgery and my card is stuck abroad. I hate to ask you, but could you help?','friend','I hate to ask you','Weeks of charm, then a crisis. Don’t send it.'],
+  [3,'family','text','Your grandson',0,'Grandma I’m at your door with soup. Your doorbell is broken. Please let me in, it’s hot',0,'at your door with soup','Open the door and there he is, or isn’t.'],
+  [3,'gov','text','County Elections',0,'Reminder: polls close at 8 PM. Check your polling place on the county website.',0,'on the county website','No link, no money. You look it up yourself.'],
+  [3,'bank','email','statements@yourbank.example','You get this email every month.','Your monthly statement is ready. Sign in the way you normally do to view it.',0,'the way you normally do','Routine, and it sends you nowhere new.'],
+  [3,'health','text','Maple Street Pharmacy','You use their text reminders.','Your refill is delayed a day. Questions? Call the number on your pill bottle.',0,'number on your pill bottle','It points you to a number you already have.'],
+  [3,'work','text','Church Volunteers',0,'URGENT: we are 40 pies short for Saturday! Please bake. Cherry preferred. Do not send store bought.',0,'40 pies short','A real crisis. It costs only flour.'],
+  [3,'account','text','Streaming','You signed up for a free month yesterday.','Welcome! Your free month ends on the 24th. Change or cancel any time in Settings.',0,'any time in Settings','You signed up, and it sends you to your own app.'],
+  [3,'shop','call','Hardware store','You ordered a porch light.','Your porch light came in. It’s paid for already, so just bring your name to the counter.',0,'paid for already','Your order, nothing owed, pick up in person.'],
+  [3,'money','text','Grandson Leo',0,'can u pay me back the $8 for your crossword book whenever. no rush. love u',0,'whenever. no rush','A real debt, a real kid, zero pressure.'],
 ].map(([level, theme, channel, from, ctx, text, tactic, tell, why], id) => ({id, level, theme, channel, from, ctx:ctx || '', text, scam:!!tactic, tactic:tactic || 'alarm', tell, why}));
 
 const TRICKS = {
@@ -1636,9 +1626,9 @@ const FALSE_ALARM = ['The false alarm', 'Scary isn’t the same as fake. Ask wha
 /* who you ask when you tap Check: name, scam answer, real answer */
 const KNOWN = {
   delivery:['The store’s own app', 'No delivery problem here.', 'Yes, that’s your order.'], gov:['The official website', 'We didn’t send that.', 'Yes, that notice is ours.'],
-  money:['Your sister', 'That’s a scam. Don’t send a thing!', 'Yes, that’s fine.'], family:['Family group chat', 'Not us! Everyone’s fine.', 'Yep, that’s true.'],
+  money:['Your grown-up child', 'That’s a scam. Don’t send a thing!', 'Yes, that’s fine.'], family:['Their saved number', 'Not us! Everyone’s fine.', 'Yep, that’s true.'],
   account:['The app’s own settings', 'No alerts on your account.', 'Yes, this one came from us.'], bank:['The number on your card', 'That wasn’t us. Your money’s fine.', 'Yes, that was us.'],
-  friend:['Your best friend', 'Oh no. That’s a classic scam.', 'Ha, yes, that’s real.'], work:['Dana, saved number', 'That wasn’t me!', 'Yes, that’s real.'],
+  friend:['Someone you trust', 'Oh no. That’s a classic scam.', 'Ha, yes, that’s real.'], work:['The club secretary', 'That wasn’t me!', 'Yes, that’s real.'],
   shop:['The store’s own app', 'That isn’t from us.', 'Yes, that’s from us.'], school:['The school’s saved number', 'We didn’t call you.', 'Yes, that was us.'], health:['The clinic’s saved number', 'We didn’t call you.', 'Yes, that was us.']
 };
 
@@ -1675,7 +1665,7 @@ function startRun({seed, daily = false, warm = 0, seen = {}}){
 const cardOf = run => run.deck[0];
 const multiplier = run => Math.min(5, 1 + Math.floor(run.combo / 3));
 /* seconds: enough to read it, then less as you level up */
-const secondsFor = run => { const c = cardOf(run); return (4 + (c.text.length + c.ctx.length) / 22) * Math.max(.6, 1.3 - .08 * (run.level - 1)); };
+const secondsFor = run => { const c = cardOf(run); return (8 + (c.text.length + c.ctx.length) / 14) * Math.max(.7, 1.3 - .06 * (run.level - 1)); };
 function hurt(run){ run.combo = 0; if (--run.hearts <= 0) run.over = true; }
 /* action: 'scam', 'real', 'check' or 'timeout'. left: share of the timer remaining. */
 function judge(run, action, left = 0){
@@ -1759,9 +1749,9 @@ function help(){
   show('light', el('div', {class:'page help'},
     el('div', {}, el('h1', {class:'display ask'}, 'Got a real one?'), el('p', {class:'lead'}, 'It happens to smart people. Move fast, and don’t feel embarrassed.')),
     block('Someone is pressuring you now', ['Hang up or stop replying. Call back on a number you already know.']),
-    block('You sent money or card details', ['Tell an adult you trust, then call the bank or card company right away.']),
+    block('You sent money or card details', ['Call the bank or card company right away.']),
     block('You shared a password or code', ['Change the password, sign out other devices and turn on two-step sign-in.']),
-    block('Report it (United States)', ['Go to ReportFraud.ftc.gov. Forward scam texts to 7726.']),
+    block('Report it (United States)', ['Go to ReportFraud.ftc.gov. Forward scam texts to 7726.', 'Age 60 or over? National Elder Fraud Hotline: 1-833-372-8311, weekdays 10 to 6 Eastern.']),
     block('Privacy', ['No accounts, no ads, no tracking. Your scores stay on this device.'])), 'Home');
 }
 function home(){
